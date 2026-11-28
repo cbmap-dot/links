@@ -45,7 +45,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .chip.novas{border-color:var(--vermelho);color:var(--vinho)}
 .ver{display:none}
 .ordsel{width:auto;font-size:13px;padding:6px 10px;border:1px solid var(--linha);border-radius:999px;color:var(--tinta2);font-weight:500}
-.novo{background:var(--vermelho);color:#fff;border:0;font-weight:700;padding:9px 16px;border-radius:9px;font-size:14px}
+.linhacx{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.novo{background:var(--verde);color:#fff;border:2px solid var(--verde);font-weight:700;padding:7px 14px;border-radius:9px;font-size:14px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .n{position:relative;overflow:hidden;border:0;border-radius:14px;padding:14px 16px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(20,40,70,.16);font-family:var(--f);cursor:pointer;transition:transform .12s}
 .n:hover{transform:translateY(-2px)}
@@ -103,7 +104,7 @@ table{font-size:14px}td{padding:13px 14px}th{padding:11px 14px}
 .seg button{flex:1 1 auto;font-weight:700;font-size:12px;border-radius:999px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:9px 12px;min-width:0}
 .seg button.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:800}.seg button[disabled]{opacity:.55;cursor:not-allowed;border-style:dashed}.seg button.on[disabled]{opacity:1;border-style:solid}
 .mini{font-size:11.5px;font-weight:800;border:0;border-radius:999px;background:var(--marinho);color:#fff;padding:3px 10px;margin:2px 4px 0 0}
-.btq{border:1px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500}.btq[aria-pressed=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.btq{border:1px solid var(--marinho);background:var(--marinho);color:#fff;padding:6px 16px;border-radius:999px;font-size:13px;font-weight:700;min-width:104px}
 .quadro{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:8px;overflow-x:auto}
 .qcol{background:var(--cin-bg);border-radius:10px;padding:6px;min-width:0}.qcol h4 .stp{white-space:normal}.qcol h4{margin:2px 2px 6px;gap:4px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
 .qcol .item{background:var(--papel);border:1px solid var(--linha);border-radius:9px;margin-bottom:6px;padding:8px;font-size:13px}
@@ -160,8 +161,8 @@ th.cnum{min-width:150px}
  .chips{display:none}.ver{display:block;flex:1;min-width:0;border:1px solid var(--marinho);background:var(--papel);color:var(--marinho);font-weight:700;padding:8px 12px;border-radius:999px;font-size:14px;font-family:var(--f)}
  .cxs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.cx{padding:7px 2px;font-size:13px}
  .nums{grid-template-columns:repeat(2,1fr);gap:8px}.n{padding:10px 12px}.n b{font-size:26px}.n span{font-size:10.5px}.n::after{font-size:30px}
- .novo{margin-left:0}
- .sel2 .modo{grid-column:1/-1}.modo button{flex:1;padding:8px 12px;font-size:14px}
+ .novo{margin-left:0;padding:7px 13px;font-size:16px}.novo span{display:none}.linhacx{flex-wrap:nowrap}.linhacx .cxs{flex:1;width:auto}
+ .btq{padding:8px 12px;font-size:14px}
  .quadro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:8px;-webkit-overflow-scrolling:touch}.qcol{flex:0 0 86%;scroll-snap-align:center}
  .sel2{order:5;width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr}.sel2 #ord{grid-column:1/-1}
  .ordsel{width:100%;font-size:14px;padding:8px 12px}
@@ -202,7 +203,7 @@ th.cnum{min-width:150px}
   <section id="telaLista" hidden>
     <div class="pg" style="padding:0">
       <div class="barra">
-        <div class="cxs" id="cxs" role="group" aria-label="Caixa"></div>
+        <div class="linhacx"><div class="cxs" id="cxs" role="group" aria-label="Caixa"></div><button class="novo" id="btNovo" type="button" title="Nova demanda" aria-label="Nova demanda">＋<span> Nova demanda</span></button></div>
       </div>
       <div class="barra">
         <div class="chips" id="chips" role="group" aria-label="Ver"></div>
@@ -210,10 +211,9 @@ th.cnum{min-width:150px}
         <div class="sel2">
         <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
-        <div class="modo" id="btQuadro" role="group" aria-label="Modo de ver"><button type="button" data-modo="k">▦ Kanban</button><button type="button" data-modo="l">☰ Lista</button></div>
+        <button class="btq" id="btQuadro" type="button"></button>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
         </div>
-        <button class="novo" id="btNovo" type="button">+ Nova</button>
       </div>
       <div class="nums">
         <button class="n a" type="button" data-f="aberto" data-ic="📋"><b id="nAb">0</b><span>Em aberto</span></button>
@@ -339,7 +339,7 @@ function devolvida(it){ return it.val.indexOf('↩') === 0; }
 function situacao(it){
   if (it.fechada) return it.val.indexOf('✅') === 0 ? { c: 's-ok', t: '✅ Validado' } : { c: 's-c', t: '⛔ Cancelado' };
   var fa = filhosAbertos(it);
-  if (fa.length) return { c: 's-az', t: '📤 Aguardando ' + fa.map(function(f){ return f.cx; }).join(', ') };
+  if (fa.length) return { c: 's-az', t: (function(){ var sub = fa.filter(function(f){ return f.cx === it.cx; }).length, cxs = []; fa.forEach(function(f){ if (f.cx !== it.cx && cxs.indexOf(f.cx) < 0) cxs.push(f.cx); }); var p = []; if (sub) p.push(sub + (sub > 1 ? ' subtarefas' : ' subtarefa')); if (cxs.length) p.push(cxs.join(', ')); return '📤 Aguardando ' + p.join(' e '); })() };
   if (devolvida(it)) return { c: 's-l', t: '↩️ Devolvida' };
   var n = dias(it);
   if (n === null) return { c: 's-c', t: '⚪ Sem prazo' };
@@ -434,7 +434,7 @@ function desenhaLista(){
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
   $('nCh').textContent = ab.filter(aguardaResp).length;
-  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; Array.prototype.forEach.call($('btQuadro').children, function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-modo') === 'k') === st.quadro); }); $('stf').hidden = st.quadro;
+  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').textContent = st.quadro ? '▦ Kanban' : '☰ Lista'; $('btQuadro').title = st.quadro ? 'Está em Kanban. Toque para ver em Lista.' : 'Está em Lista. Toque para ver em Kanban.'; $('stf').hidden = st.quadro;
   var l = itensDaTela();
   if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
@@ -530,8 +530,9 @@ function desenhaFicha(){
   else h += (it.fechada ? '' : '<button class="btn salvar" type="submit" style="width:100%;padding:11px">Salvar dados</button>') + '</details>';
   h += '</form>' + dl('dlObm', L.obm) + dl('dlProv', L.prov) + dl('dlTarefa', L.tarefa) + dl('dlResp', L.resp);
   if (!st.novo) {
-    if ((it.filhos || []).length) h += '<div class="grupo">Subtarefas e despachos</div><div class="filhos">' + it.filhos.map(function(x){ var fx = acha(x.id); return '<div class="filho" style="cursor:pointer" data-abre="' + esc(x.id) + '"><b>' + (x.cx === it.cx ? '🧩 ' + esc(x.resp || 'sem responsável') : '📤 ' + esc(x.cx) + ' · ' + esc(x.resp || 'sem responsável')) + '</b> ' + (fx ? stPill(fx) : '') + '<br>' + esc(x.tarefa || '') + (x.prazo ? ' · prazo ' + dm(x.prazo) : '') + (x.evid ? '<br><span style="color:var(--verde)">Evidência: ' + esc(x.evid) + '</span>' : '') + '</div>'; }).join('') + '</div>';
-    if (!it.fechada && !it.origem && (souChefe(it.cx) || sou(it))) h += '<details class="desp" id="sBox"><summary>🧩 Criar subtarefa</summary>' +
+    if ((it.filhos || []).length) h += '<div class="grupo">Subtarefas e despachos (' + it.filhos.length + ')</div><div class="filhos">' + it.filhos.map(function(x){ var fx = acha(x.id); return '<div class="filho" style="cursor:pointer" data-abre="' + esc(x.id) + '"><b>' + (x.cx === it.cx ? '🧩 ' + esc(x.resp || 'sem responsável') : '📤 ' + esc(x.cx) + ' · ' + esc(x.resp || 'sem responsável')) + '</b> ' + (fx ? stPill(fx) : '') + '<br>' + esc(x.tarefa || '') + (x.prazo ? ' · prazo ' + dm(x.prazo) : '') + (x.evid ? '<br><span style="color:var(--verde)">Evidência: ' + esc(x.evid) + '</span>' : '') + '</div>'; }).join('') + '</div>';
+    if (!it.fechada && !it.origem && (souChefe(it.cx) || sou(it))) h += '<details class="desp" id="sBox"' + (st.subMais === it.id ? ' open' : '') + '><summary>' + ((it.filhos || []).some(function(x){ return x.cx === it.cx; }) ? '＋ Criar outra subtarefa' : '🧩 Criar subtarefa') + '</summary>' +
+      '<div style="font-size:12.5px;color:var(--tinta2)">Pode criar quantas precisar, uma de cada vez, cada uma com responsável e prazo.</div>' +
       '<label>O que é para fazer<textarea id="sTarefa" rows="2" placeholder="Ex.: Levantar a escala de condutores de dezembro."></textarea></label>' +
       '<div class="dois"><label>Responsável' + respSel('sResp', '', false) + '</label><label>Prazo<input id="sPrazo" type="date" value="' + esc(prazoEf(it)) + '"></label></div>' +
       '<button class="btn b-desp" type="button" id="sBt">Criar subtarefa</button></details>';
@@ -561,7 +562,7 @@ function desenhaFicha(){
   confereDup();
 }
 function fechaFicha(semDesenhar){
-  st.sel = null; st.novo = false; st.sujo = false;
+  st.sel = null; st.novo = false; st.sujo = false; st.subMais = null;
   $('ficha').hidden = true; $('ficha').innerHTML = ''; $('corpo').classList.add('sem-ficha'); document.body.classList.remove('ficha-aberta');
   if (!semDesenhar) desenhaLista();
 }
@@ -685,7 +686,7 @@ document.addEventListener('click', function(e){
   if (t.id === 'fEnviar') { var tx = $('fMsg').value.trim(); if (!tx) return; var idM = st.sel; enviar({ acao: 'conversar', id: idM, texto: tx }, 'Mensagem enviada.', null, function(){ msgLocal(idM, tx); if (souChefe(acha(idM).cx)) acha(idM).obs = tx; }); return; }
   if (t.id === 'sBt') {
     var sT = $('sTarefa').value.trim(), sR = lerResp('sResp'); if (!sT) { toast('Escreva o que é para fazer.', true); $('sTarefa').focus(); return; } if (!sR) { toast('Escolha o responsável da subtarefa.', true); return; }
-    enviar({ acao: 'subtarefa', id: st.sel, tarefa: sT, resp: sR, prazo: $('sPrazo').value }, 'Subtarefa criada para ' + sR + '.');
+    enviar({ acao: 'subtarefa', id: st.sel, tarefa: sT, resp: sR, prazo: $('sPrazo').value }, 'Subtarefa criada para ' + sR + '. Pode criar outra.', function(){ st.subMais = st.sel; });
     return;
   }
   if (t.id === 'dBt') {
@@ -695,7 +696,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if (t.hasAttribute('data-come')) { mudaStatus(t.getAttribute('data-come'), 'fz'); return; }
-  if (t.hasAttribute('data-modo')) { st.quadro = t.getAttribute('data-modo') === 'k'; guardaEstado(); desenhaLista(); return; }
+  if (t.id === 'btQuadro') { st.quadro = !st.quadro; guardaEstado(); desenhaLista(); return; }
   if (t.hasAttribute('data-st')) { var kS = t.getAttribute('data-st'), itS = acha(st.sel); if (!itS || kS === stt(itS)) return;
     if (kS === 'vl') { validar('ok', st.sel, ($('fObs') && $('fObs').value || '').trim()); return; }
     var taS = document.querySelector('#fForm [name=evid]');
