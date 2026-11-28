@@ -9,7 +9,7 @@
 :root{--marinho:#1C3553;--marinho2:#2B4C75;--vermelho:#D93A35;--vinho:#A8282C;--creme:#FBEFDF;--fundo:#F3F5F8;--papel:#fff;--tinta:#1B2430;--tinta2:#5B6676;--linha:#DCE1E8;
 --verm-bg:#FBE3E1;--lar-bg:#FFE7C2;--lar:#A85A00;--ama-bg:#FFF6C7;--ama:#7A6200;--cin-bg:#EEF0F3;--verde-bg:#DFF1E3;--verde:#226B35;--azul-bg:#E3ECF8;--f:'Roboto',system-ui,-apple-system,'Segoe UI',Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0}html{overflow-y:scroll;scrollbar-gutter:stable}
 body{background:var(--fundo);color:var(--tinta);font-family:var(--f);font-size:15px;line-height:1.45}
 [hidden]{display:none!important}
 button{font-family:var(--f);cursor:pointer}
@@ -49,7 +49,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .novo{background:var(--verde);color:#fff;border:2px solid var(--verde);font-weight:700;padding:7px 14px;border-radius:9px;font-size:14px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .n{position:relative;overflow:hidden;border:0;border-radius:14px;padding:14px 16px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(20,40,70,.16);font-family:var(--f);cursor:pointer;transition:transform .12s}
-.n:hover{transform:translateY(-2px)}
+.n:hover{filter:brightness(1.08)}
 .n::after{content:attr(data-ic);position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:40px;opacity:.22}
 .n b{display:block;font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
 .n span{font-size:12px;text-transform:uppercase;letter-spacing:.07em;font-weight:700;opacity:.92}
@@ -97,7 +97,7 @@ table{font-size:14px}td{padding:13px 14px}th{padding:11px 14px}
 .dm3{font-size:12.5px;color:var(--tinta2);margin-top:3px}.dm3::before{content:"Tarefa: ";opacity:.75}
 .l3{font-size:12.5px;color:var(--tinta2);margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .item{padding:13px 14px}.item .l2{font-size:15px;line-height:1.4;margin-top:6px}
-.sel2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto}
+.sel2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;width:100%}
 .stp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;white-space:nowrap}
 .stp.af,.seg .on.af{background:var(--cin-bg);color:var(--tinta2)}.stp.fz,.seg .on.fz{background:var(--azul-bg);color:var(--marinho2)}.stp.ag,.seg .on.ag{background:var(--ama-bg);color:var(--ama)}.stp.ft,.seg .on.ft{background:var(--verde-bg);color:var(--verde)}.stp.vl,.seg .on.vl{background:var(--verde);color:#fff}.stp.cn{background:var(--cin-bg);color:var(--tinta2);text-decoration:line-through}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
@@ -209,8 +209,8 @@ th.cnum{min-width:150px}
         <div class="chips" id="chips" role="group" aria-label="Ver"></div>
         <select class="ver" id="ver" aria-label="Ver"></select>
         <div class="sel2">
-        <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
+        <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <button class="btq" id="btQuadro" type="button"></button>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
         </div>
@@ -426,7 +426,7 @@ function desenhaLista(){
   $('cxs').innerHTML = D.caixas.map(function(c){ return '<button class="cx" type="button" data-cx="' + esc(c.nome) + '" aria-pressed="' + (st.cx === c.nome) + '">' + esc(c.nome === 'DOP Matriz' && innerWidth < 900 ? 'Matriz' : c.nome) + '</button>'; }).join('');
   var nNA = D.itens.filter(function(it){ return (!st.cx || it.cx === st.cx) && naoAberta(it); }).length;
   var fs = (st.f === 'pessoa' ? [['pessoa', '👤 ' + st.quem]] : []).concat(FILTROS).filter(function(f){ return (f[0] !== 'novas' || nNovas) && (f[0] !== 'naoabertas' || nNA || st.f === 'naoabertas'); });
-  $('chips').innerHTML = fs.filter(function(f){ return (f[0] !== 'vencidas' && f[0] !== 'chefe') || st.f === f[0]; }).map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
+  $('chips').innerHTML = fs.filter(function(f){ return f[0] !== 'vencidas' && f[0] !== 'chefe'; }).map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
   $('ver').innerHTML = fs.map(function(f){ return '<option value="' + f[0] + '"' + (st.f === f[0] ? ' selected' : '') + '>Ver: ' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + ' ▾</option>'; }).join('');
   // números da caixa (ou de todas, em Minhas tarefas)
   var ab = D.itens.filter(function(it){ return aberto(it) && (st.f !== 'pessoa' || ehDe(it, st.quem)) && (!st.cx || it.cx === st.cx) && (!st.tp || it.tipo === st.tp) && (st.f !== 'minhas' && st.f !== 'falta' || sou(it)) && (st.f !== 'falta' || !it.evid); });
@@ -434,7 +434,7 @@ function desenhaLista(){
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
   $('nCh').textContent = ab.filter(aguardaResp).length;
-  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').textContent = st.quadro ? '▦ Kanban' : '☰ Lista'; $('btQuadro').title = st.quadro ? 'Está em Kanban. Toque para ver em Lista.' : 'Está em Lista. Toque para ver em Kanban.'; $('stf').hidden = st.quadro;
+  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').textContent = st.quadro ? '▦ Kanban' : '☰ Lista'; $('btQuadro').title = st.quadro ? 'Está em Kanban. Toque para ver em Lista.' : 'Está em Lista. Toque para ver em Kanban.'; $('stf').hidden = st.quadro; [].forEach.call(document.querySelectorAll('.nums .n'), function(b, i){ b.setAttribute('aria-pressed', (st.f === 'vencidas' && i === 1) || (st.f === 'chefe' && i === 3) ? 'true' : 'false'); });
   var l = itensDaTela();
   if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
@@ -511,7 +511,7 @@ function desenhaFicha(){
   if (it.origem && !it.fechada) h += '<div class="ordem"><b>📤 Ordem do chefe</b>' + esc(it.tarefa) + '<small>Lance abaixo, em Evidência, o que foi feito. A resposta sobe sozinha para a ' + esc((acha(it.origem) || {}).cx || 'caixa de origem') + '.</small></div>';
   h += '<form id="fForm" autocomplete="off">';
   var evH = '<label>Evidência · o que foi feito<textarea name="evid"' + ro + ' rows="3" placeholder="Ao salvar a evidência, o status vai para FEITO.">' + esc(it.evid) + '</textarea></label>';
-  if (!st.novo) h += evH + (it.fechada ? '' : '<button class="btn salvar" type="submit" id="fSalvar">Salvar</button>') + '<details class="edt" id="fEdit"><summary>✏️ ' + (it.fechada ? 'Ver' : 'Editar') + ' dados da demanda</summary>';
+  if (!st.novo) h += evH + (it.fechada ? '' : '<button class="btn salvar" type="submit" id="fSalvar">Salvar</button>') + '<details class="edt" id="fEdit"><summary>' + (it.fechada ? '📄 Ver dados da demanda (fechada, não dá para editar)' : '✏️ Editar dados da demanda') + '</summary>';
   if (st.novo) h += '<label>Caixa<select name="cx">' + opcoes(D.caixas.map(function(c){ return c.nome; }), it.cx) + '</select></label>';
   h += (st.novo ? '<div class="grupo" style="border:0;padding-top:0">Demanda</div>' : '') +
     '<div class="dois"><label>Tipo<select name="tipo"' + dis + '>' + opcoes(L.tipo.length ? L.tipo : ['Of.','Proc.','Ordem'], it.tipo) + '</select></label>' +
