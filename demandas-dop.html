@@ -44,6 +44,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .chip[aria-pressed="true"]{background:var(--marinho2);color:#fff;border-color:var(--marinho2)}
 .chip.novas{border-color:var(--vermelho);color:var(--vinho)}
 .ver{display:none}
+.ordsel.on{border-color:var(--marinho);background:var(--marinho);color:#fff}.ordsel.on option{background:#fff;color:#222}
 .ordsel{width:auto;font-size:13px;padding:6px 10px;border:1px solid var(--linha);border-radius:999px;color:var(--tinta2);font-weight:500}
 .linhacx{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
 .novo{background:var(--verde);color:#fff;border:2px solid var(--verde);font-weight:700;padding:7px 14px;border-radius:9px;font-size:14px}
@@ -255,7 +256,7 @@ var VISTO = {};
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 try { TK = localStorage.getItem('sd_tk') || sessionStorage.getItem('sd_tk'); } catch (e) {}
-try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; if (_s.modo === 'l') st.quadro = false; } } catch (e) {}
+try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.modo === 'l') st.quadro = false; } } catch (e) {}
 function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp, modo: st.quadro ? 'k' : 'l' })); } catch (e) {} }
 
 /* ---------- login ---------- */
@@ -440,9 +441,9 @@ function desenhaLista(){
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
   $('nCh').textContent = ab.filter(aguardaResp).length;
-  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').textContent = st.quadro ? '▦ Kanban' : '☰ Lista'; $('btQuadro').title = st.quadro ? 'Está em Kanban. Toque para ver em Lista.' : 'Está em Lista. Toque para ver em Kanban.'; $('stf').hidden = st.quadro; [].forEach.call(document.querySelectorAll('.nums .n'), function(b, i){ b.setAttribute('aria-pressed', (st.f === 'vencidas' && i === 1) || (st.f === 'chefe' && i === 3) ? 'true' : 'false'); });
+  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').textContent = st.quadro ? '▦ Kanban' : '☰ Lista'; $('btQuadro').title = st.quadro ? 'Está em Kanban. Toque para ver em Lista.' : 'Está em Lista. Toque para ver em Kanban.'; $('stf').hidden = st.quadro; $('tp').classList.toggle('on', !!st.tp); $('stf').classList.toggle('on', !!st.stf); [].forEach.call(document.querySelectorAll('.nums .n'), function(b, i){ b.setAttribute('aria-pressed', (st.f === 'vencidas' && i === 1) || (st.f === 'chefe' && i === 3) ? 'true' : 'false'); });
   var l = itensDaTela();
-  if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
+  if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.tp || (st.stf && !st.quadro) ? 'Nada aqui com o filtro ligado (' + esc([st.tp ? $('tp').options[$('tp').selectedIndex].text : '', st.stf && !st.quadro ? $('stf').options[$('stf').selectedIndex].text : ''].filter(Boolean).join(' e ')) + '). <button class="mini" type="button" id="limpaF">Mostrar todos</button>' : st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
   var linhas = l.map(function(it){
     var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + (stt(it) === 'af' && sou(it) ? '<button class="mini" type="button" data-come="' + esc(it.id) + '">▶ Comecei</button>' : '') + (ehSub(it) ? '<span class="tag">🧩 Subtarefa</span>' : '') + tagAg(it) + tagPerg(it) + (temNovidade(it) ? '<span class="tag nv">💬 Novo</span>' : '');
@@ -730,6 +731,7 @@ function setFiltro(f){
 }
 $('ver').addEventListener('change', function(){ setFiltro(this.value); });
 $('stf').addEventListener('change', function(){ st.stf = this.value; desenhaLista(); });
+document.addEventListener('click', function(e){ if (e.target.id === 'limpaF') { st.tp = ''; st.stf = ''; desenhaLista(); } });
 $('tp').addEventListener('change', function(){ st.tp = this.value; guardaEstado(); desenhaLista(); });
 $('ord').addEventListener('change', function(){ st.ord = this.value; guardaEstado(); desenhaLista(); });
 $('verCh').addEventListener('change', function(){ st.fch = this.value; desenhaChefe(); });
