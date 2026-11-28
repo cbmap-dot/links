@@ -79,6 +79,16 @@ tr.sel td{background:rgba(43,76,117,.10)!important}
 .numdoc{color:var(--marinho2);font-weight:700}
 a.numdoc{text-decoration:underline}
 .cards{display:none}
+.stp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;white-space:nowrap}
+.stp.af,.seg .on.af{background:var(--cin-bg);color:var(--tinta2)}.stp.fz,.seg .on.fz{background:var(--azul-bg);color:var(--marinho2)}.stp.ag,.seg .on.ag{background:var(--ama-bg);color:var(--ama)}.stp.ft,.seg .on.ft{background:var(--verde-bg);color:var(--verde)}.stp.vl,.seg .on.vl{background:var(--verde);color:#fff}.stp.cn{background:var(--cin-bg);color:var(--tinta2);text-decoration:line-through}
+.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 10px}
+.seg button{font-weight:800;font-size:11.5px;border-radius:9px;border:2px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:10px 4px;min-width:0}
+.seg button.on{border-color:currentColor}.seg button[disabled]{opacity:.55;cursor:not-allowed;border-style:dashed}.seg button.on[disabled]{opacity:1;border-style:solid}
+.mini{font-size:11.5px;font-weight:800;border:0;border-radius:999px;background:var(--marinho);color:#fff;padding:3px 10px;margin:2px 4px 0 0}
+.btq{border:1px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500}.btq[aria-pressed=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
+.quadro{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:8px;overflow-x:auto}
+.qcol{background:var(--cin-bg);border-radius:10px;padding:6px;min-width:0}.qcol h4 .stp{white-space:normal}.qcol h4{margin:2px 2px 6px;gap:4px;display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.qcol .item{background:var(--papel);border:1px solid var(--linha);border-radius:9px;margin-bottom:6px;padding:8px;font-size:13px}
 .item{border-bottom:1px solid var(--linha);padding:10px 12px;cursor:pointer}
 .item:last-child{border-bottom:0}
 .l1{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
@@ -132,7 +142,7 @@ th.cnum{min-width:150px}
  .chips{display:none}.ver{display:block;flex:1;min-width:0;border:1px solid var(--marinho);background:var(--papel);color:var(--marinho);font-weight:700;padding:8px 12px;border-radius:999px;font-size:14px;font-family:var(--f)}
  .cxs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.cx{padding:7px 2px;font-size:13px}
  .nums{grid-template-columns:repeat(2,1fr);gap:8px}.n{padding:10px 12px}.n b{font-size:26px}.n span{font-size:10.5px}.n::after{font-size:30px}
- .novo{margin-left:0}
+ .novo{margin-left:0}.btq{display:none}
  .ordsel{order:5;width:100%;font-size:14px;padding:8px 12px}
  .topo .eu{display:none}
  .topo::before{width:300px;height:300px;left:-195px;top:-240px}
@@ -177,6 +187,8 @@ th.cnum{min-width:150px}
         <div class="chips" id="chips" role="group" aria-label="Ver"></div>
         <select class="ver" id="ver" aria-label="Ver"></select>
         <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
+        <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
+        <button class="btq" id="btQuadro" type="button" aria-pressed="false">▦ Quadro</button>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
         <button class="novo" id="btNovo" type="button">+ Nova</button>
       </div>
@@ -213,13 +225,13 @@ th.cnum{min-width:150px}
 var LINK_DADOS = "https://script.google.com/macros/s/AKfycbw8ONQZ0wQgYbMjITlOrxxRV10nKPJ6-nCjQGeu2lejJ0fB9SCp2cpKOLfNOHrM9GPd/exec";
 var CLIENT_ID = "82506745618-nm6333a61jkugrb7hhltum50o6nsipp5.apps.googleusercontent.com";
 var D = null, TK = null, GIS = false;
-var st = { tp: '', quem: '', ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'validar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
+var st = { stf: '', quadro: false, tp: '', quem: '', ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'validar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
 var VISTO = {};
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 try { TK = localStorage.getItem('sd_tk') || sessionStorage.getItem('sd_tk'); } catch (e) {}
-try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; } } catch (e) {}
-function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp })); } catch (e) {} }
+try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; if (_s.quadro) st.quadro = true; } } catch (e) {}
+function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp, quadro: st.quadro })); } catch (e) {} }
 
 /* ---------- login ---------- */
 function setTk(t){ TK = t; try { if (t) localStorage.setItem('sd_tk', t); else { localStorage.removeItem('sd_tk'); sessionStorage.removeItem('sd_tk'); } } catch (e) {} }
@@ -281,6 +293,19 @@ function pergunta(it){ return !it.fechada && /perguntar ao (chefe|diretor)/i.tes
 function chefeRespondeu(it){ if (!pergunta(it) || !it.obs) return false; var m = msgs(it.id).filter(function(x){ return x.email; }); return !m.length || m[m.length - 1].txt === it.obs; }
 function aguardaResp(it){ return pergunta(it) && !chefeRespondeu(it); }
 function tagPerg(it){ return aguardaResp(it) ? '<span class="tag pg">❓ Aguarda chefe</span>' : chefeRespondeu(it) ? '<span class="tag rs">💬 Chefe respondeu</span>' : ''; }
+var STN = { af: 'A FAZER', fz: 'FAZENDO', ag: 'AGUARDANDO PROVIDÊNCIA', ft: 'FEITO', vl: 'VALIDADO (CHEFE)', cn: 'CANCELADO' }, STO = ['af', 'fz', 'ag', 'ft', 'vl'];
+function stt(it){
+  if (it.fechada) return it.val.indexOf('✅') === 0 ? 'vl' : 'cn';
+  if (it.evid && !devolvida(it)) return 'ft';
+  if (filhosAbertos(it).length || aguardaResp(it)) return 'ag';
+  var s = String(it.status || '').toUpperCase();
+  return s.indexOf('AGUARD') === 0 ? 'ag' : s.indexOf('FAZENDO') === 0 ? 'fz' : 'af';
+}
+function stPill(it){ var k = stt(it); return '<span class="stp ' + k + '">' + STN[k] + '</span>'; }
+function mudaStatus(id, k){
+  var v = { af: '', fz: 'FAZENDO', ag: 'AGUARDANDO PROVIDÊNCIA' }[k];
+  enviar({ acao: 'status', id: id, status: v }, 'Status: ' + STN[k] + '.', null, function(){ acha(id).status = v; D.conversas[id] = (D.conversas[id] || []).concat([{ ts: Date.now(), quando: 'agora', nome: 'Sistema', email: '', txt: 'Status: ' + STN[k] + ' · ' + D.eu.nome }]); VISTO[id] = Date.now() + 5000; });
+}
 function filhosAbertos(it){ return (it.filhos || []).filter(function(f){ return !f.evid; }); }
 function devolvida(it){ return it.val.indexOf('↩') === 0; }
 function situacao(it){
@@ -328,6 +353,7 @@ function itensDaTela(){
   var l = base.filter(function(it){
     if (st.cx && it.cx !== st.cx) return false;
     if (st.tp && it.tipo !== st.tp) return false;
+    if (st.stf && !(st.quadro && innerWidth > 900) && stt(it) !== st.stf) return false;
     if (st.f === 'pessoa') return ehDe(it, st.quem);
     if (st.f === 'minhas') return sou(it);
     if (st.f === 'falta') return sou(it) && !it.evid;
@@ -379,17 +405,22 @@ function desenhaLista(){
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
   $('nCh').textContent = ab.filter(aguardaResp).length;
-  $('ord').value = st.ord; $('tp').value = st.tp;
+  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').setAttribute('aria-pressed', st.quadro);
   var l = itensDaTela();
   if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
   var linhas = l.map(function(it){
-    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + tagPerg(it) + (aguardaChefe(it) ? '<span class="tag ch">✔️ Feito · para validar</span>' : (!it.fechada && !it.evid && !filhosAbertos(it).length ? '<span class="tag">✍️ Falta evidência</span>' : '')) + (temNovidade(it) ? '<span class="tag msg">💬 Novo</span>' : '') + (naoAberta(it) ? '<span class="tag na">🆕 Não aberta</span>' : '');
+    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + stPill(it) + (stt(it) === 'af' && sou(it) ? '<button class="mini" type="button" data-come="' + esc(it.id) + '">▶ Comecei</button>' : '') + tagPerg(it) + (temNovidade(it) ? '<span class="tag msg">💬 Novo</span>' : '') + (naoAberta(it) ? '<span class="tag na">🆕 Não aberta</span>' : '');
     return { it: it, s: s, tags: tags };
   });
   var tab = '<div class="tabela"><table><thead><tr><th>Situação</th><th class="cnum">Número</th><th>Entrada</th><th>A que se refere</th><th>Tarefa</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>' +
     linhas.map(function(x){ var it = x.it; return '<tr data-id="' + esc(it.id) + '"' + ' class="' + (st.sel === it.id ? 'sel ' : '') + (naoAberta(it) ? 'na ' : '') + (it.fechada ? 'fech' : '') + '"' + '><td><span class="sit ' + x.s.c + '">' + x.s.t + '</span><br>' + x.tags + '</td><td>' + numHtml(it) + '</td><td>' + entradaTxt(it) + '</td><td>' + esc(it.assunto) + '</td><td>' + esc(it.tarefa) + '</td><td>' + esc(it.resp) + '</td><td>' + (it.fechada ? 'fechada ' + dm(it.fechado) : dm(prazoEf(it))) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   var cards = '<div class="cards">' + linhas.map(function(x){ var it = x.it; return '<div class="item' + (naoAberta(it) ? ' na' : '') + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><div class="l1"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><span class="numdoc">' + esc(it.num || '—') + '</span></div><div class="l2">' + (entradaTxt(it) ? '<small style="color:var(--tinta2)">Entrou ' + entradaTxt(it) + ' · </small>' : '') + esc(it.assunto || it.tarefa) + ' · <b>' + esc(it.resp || 'sem responsável') + '</b></div>' + (x.tags ? '<div>' + x.tags + '</div>' : '') + '</div>'; }).join('') + '</div>';
+  if (st.quadro && innerWidth > 900) {
+    $('lista').innerHTML = '<div class="quadro">' + STO.map(function(k){ var lk = linhas.filter(function(x){ return stt(x.it) === k; });
+      return '<section class="qcol"><h4><span class="stp ' + k + '">' + STN[k] + '</span><b>' + lk.length + '</b></h4>' + lk.map(function(x){ var it = x.it; return '<div class="item' + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div style="font-weight:700;margin-top:4px">' + esc(it.num || '—') + '</div><div>' + esc(it.assunto || it.tarefa) + '</div><small style="color:var(--tinta2)">' + esc(it.resp || 'sem responsável') + (mostraCx ? ' · ' + esc(it.cx) : '') + '</small></div>'; }).join('') + '</section>'; }).join('') + '</div>';
+    return;
+  }
   $('lista').innerHTML = tab + cards;
 }
 function numHtml(it){ return it.link ? '<a class="numdoc" href="' + esc(it.link) + '" target="_blank" rel="noopener">' + esc(it.num || 'abrir') + '</a>' : '<span class="numdoc">' + esc(it.num || '—') + '</span>'; }
@@ -442,7 +473,8 @@ function desenhaFicha(){
   var chefe = souChefe(it.cx) && !it.fechada && !st.novo;
   var s = st.novo ? null : situacao(it);
   var h = '<div class="ficha-topo"><h3>' + (st.novo ? 'Nova demanda' : esc(it.cx) + ' · ' + esc(it.num || 'demanda')) + '</h3><button class="fechar" type="button" id="fFechar">' + (innerWidth < 900 ? '← Voltar' : 'Fechar ✕') + '</button></div>';
-  if (s) h += '<div><span class="sit ' + s.c + '">' + s.t + '</span>' + ' ' + tagPerg(it) + (aguardaChefe(it) ? ' <span class="tag ch">✔️ Feito · para validar</span>' : '') + '</div>';
+  if (s) h += '<div><span class="sit ' + s.c + '">' + s.t + '</span>' + ' ' + tagPerg(it) + '</div>';
+  if (!st.novo) { var ka = stt(it), chf = souChefe(it.cx); h += '<div class="grupo" style="border:0;padding-top:0">Status' + (it.fechada ? '' : ' · toque para mudar') + '</div><div class="seg">' + STO.map(function(k){ var trava = it.fechada || (k === 'vl' && !chf); return '<button type="button" class="' + k + (ka === k ? ' on' : '') + '" data-st="' + k + '"' + (trava ? ' disabled' : '') + '>' + (k === 'vl' && !chf ? '🔒 ' : '') + STN[k] + '</button>'; }).join('') + '</div>'; }
   if (it.origem && !it.fechada) h += '<div class="ordem"><b>📤 Ordem do chefe</b>' + esc(it.tarefa) + '<small>Lance abaixo, em Evidência, o que foi feito. A resposta sobe sozinha para a ' + esc((acha(it.origem) || {}).cx || 'caixa de origem') + '.</small></div>';
   if (it.link && !st.novo) h += '<div>' + numHtml(it) + ' <span style="font-size:12px;color:var(--tinta2)">(abre no PRODOC)</span></div>';
   h += '<form id="fForm" autocomplete="off">';
@@ -546,7 +578,7 @@ function validar(tipo, id, obs){
   var msg = { ok: 'Validada. Fica cinza até as 23h; dá para desfazer.', corrigir: 'Devolvida para corrigir.', cancelar: 'Cancelada. Fica cinza até as 23h; dá para desfazer.' }[tipo];
   enviar({ acao: 'validar', id: id, tipo: tipo, obs: obs || '' }, msg, null, function(){
     if (obs) { msgLocal(id, obs); it.obs = obs; }
-    if (tipo === 'corrigir') { it.val = '↩️ Corrigir'; return; }
+    if (tipo === 'corrigir') { it.val = '↩️ Corrigir'; it.status = ''; return; }
     var v = tipo === 'ok' ? '✅ Validado' : '⛔ Cancelado';
     [it].concat(D.itens.filter(function(f){ return f.origem === id && !f.fechada; })).forEach(function(x){ x.val = v; x.fechada = true; x.fechado = D.hoje; });
   });
@@ -617,6 +649,15 @@ document.addEventListener('click', function(e){
     enviar({ acao: 'despachar', id: st.sel, destino: dest, ordem: o, resp: lerResp('dResp'), prazo: $('dPrazo').value }, 'Despachado para ' + dest + ' com a tarefa pronta.');
     return;
   }
+  if (t.hasAttribute('data-come')) { mudaStatus(t.getAttribute('data-come'), 'fz'); return; }
+  if (t.id === 'btQuadro') { st.quadro = !st.quadro; guardaEstado(); desenhaLista(); return; }
+  if (t.hasAttribute('data-st')) { var kS = t.getAttribute('data-st'), itS = acha(st.sel); if (!itS || kS === stt(itS)) return;
+    if (kS === 'vl') { validar('ok', st.sel, ($('fObs') && $('fObs').value || '').trim()); return; }
+    var taS = document.querySelector('#fForm [name=evid]');
+    if (kS === 'ft') { toast('Para FEITO, escreva a evidência e salve. O status muda sozinho.', true); if (taS) taS.focus(); return; }
+    if (stt(itS) === 'ft') { toast('Já tem evidência lançada. Para voltar, apague a evidência e salve.', true); return; }
+    if (kS !== 'ag' && (filhosAbertos(itS).length || aguardaResp(itS))) { toast('Está aguardando outra seção ou a resposta do chefe. Muda sozinho quando voltar.', true); return; }
+    mudaStatus(st.sel, kS); return; }
   if (t.hasAttribute('data-resp')) { var cr = t.closest('[data-cid]'), idR = cr.getAttribute('data-cid'), txR = cr.querySelector('.obsCh').value.trim(); if (!txR) { cr.querySelector('.obsCh').focus(); return; } enviar({ acao: 'conversar', id: idR, texto: txR }, 'Resposta enviada.', null, function(){ msgLocal(idR, txR); acha(idR).obs = txR; }); return; }
   if (t.hasAttribute('data-v')) {
     var card = t.closest('.val');
@@ -632,6 +673,7 @@ function setFiltro(f){
   guardaEstado(); fechaFicha(true); desenhar();
 }
 $('ver').addEventListener('change', function(){ setFiltro(this.value); });
+$('stf').addEventListener('change', function(){ st.stf = this.value; desenhaLista(); });
 $('tp').addEventListener('change', function(){ st.tp = this.value; guardaEstado(); desenhaLista(); });
 $('ord').addEventListener('change', function(){ st.ord = this.value; guardaEstado(); desenhaLista(); });
 $('verCh').addEventListener('change', function(){ st.fch = this.value; desenhaChefe(); });
