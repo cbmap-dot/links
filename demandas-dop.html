@@ -45,7 +45,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .chip.novas{border-color:var(--vermelho);color:var(--vinho)}
 .ver{display:none}
 .ordsel{width:auto;font-size:13px;padding:6px 10px;border:1px solid var(--linha);border-radius:999px;color:var(--tinta2);font-weight:500}
-.novo{margin-left:auto;background:var(--vermelho);color:#fff;border:0;font-weight:700;padding:9px 16px;border-radius:9px;font-size:14px}
+.novo{background:var(--vermelho);color:#fff;border:0;font-weight:700;padding:9px 16px;border-radius:9px;font-size:14px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .n{position:relative;overflow:hidden;border:0;border-radius:14px;padding:14px 16px;color:#fff;text-align:left;display:flex;flex-direction:column;gap:2px;box-shadow:0 4px 14px rgba(20,40,70,.16);font-family:var(--f);cursor:pointer;transition:transform .12s}
 .n:hover{transform:translateY(-2px)}
@@ -75,15 +75,22 @@ tr.sel td{background:rgba(43,76,117,.10)!important}
 .s-v{background:var(--verm-bg);color:var(--vinho)}.s-l{background:var(--lar-bg);color:var(--lar)}.s-a{background:var(--ama-bg);color:var(--ama)}.s-c{background:var(--cin-bg);color:var(--tinta2)}.s-ok{background:var(--verde-bg);color:var(--verde)}.s-az{background:var(--azul-bg);color:var(--marinho2)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--linha);border-radius:6px;padding:1px 6px;color:var(--tinta2);margin:2px 4px 0 0;white-space:nowrap}
 .tag.na{border-color:#1F6E5A;color:#1F6E5A;background:#E2F4EE}
-.tag.ch{border-color:var(--marinho2);color:var(--marinho2)}.tag.pg{border-color:var(--lar);color:var(--lar);background:var(--lar-bg)}.tag.rs{border-color:var(--verde);color:var(--verde);background:var(--verde-bg)}.tag.msg{border-color:var(--vermelho);color:var(--vinho);background:var(--creme)}
+.tag.ch{border-color:var(--marinho2);color:var(--marinho2)}.tag.pg{border-color:var(--lar);color:var(--lar);background:var(--lar-bg)}.tag.rs{border-color:var(--verde);color:var(--verde);background:var(--verde-bg)}.tag.nv{border-color:var(--vermelho);color:var(--vinho);background:var(--creme)}
 .numdoc{color:var(--marinho2);font-weight:700}
 a.numdoc{text-decoration:underline}
 .cards{display:none}
+table{font-size:14px}td{padding:13px 14px}th{padding:11px 14px}
+.dm1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px}.ent{color:var(--tinta2);font-size:12px;font-weight:400}
+.dm2{font-size:15px;line-height:1.4;margin-top:3px;color:var(--tinta)}tr.na .dm2,.item.na .l2{font-weight:700}
+.dm3{font-size:12.5px;color:var(--tinta2);margin-top:3px}.dm3::before{content:"Tarefa: ";opacity:.75}
+.l3{font-size:12.5px;color:var(--tinta2);margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.item{padding:13px 14px}.item .l2{font-size:15px;line-height:1.4;margin-top:6px}
+.sel2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-left:auto}
 .stp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;white-space:nowrap}
 .stp.af,.seg .on.af{background:var(--cin-bg);color:var(--tinta2)}.stp.fz,.seg .on.fz{background:var(--azul-bg);color:var(--marinho2)}.stp.ag,.seg .on.ag{background:var(--ama-bg);color:var(--ama)}.stp.ft,.seg .on.ft{background:var(--verde-bg);color:var(--verde)}.stp.vl,.seg .on.vl{background:var(--verde);color:#fff}.stp.cn{background:var(--cin-bg);color:var(--tinta2);text-decoration:line-through}
-.seg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 10px}
-.seg button{font-weight:800;font-size:11.5px;border-radius:9px;border:2px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:10px 4px;min-width:0}
-.seg button.on{border-color:currentColor}.seg button[disabled]{opacity:.55;cursor:not-allowed;border-style:dashed}.seg button.on[disabled]{opacity:1;border-style:solid}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.seg button{flex:1 1 auto;font-weight:700;font-size:12px;border-radius:999px;border:1.5px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:9px 12px;min-width:0}
+.seg button.on{border-color:currentColor;box-shadow:inset 0 0 0 1px currentColor;font-weight:800}.seg button[disabled]{opacity:.55;cursor:not-allowed;border-style:dashed}.seg button.on[disabled]{opacity:1;border-style:solid}
 .mini{font-size:11.5px;font-weight:800;border:0;border-radius:999px;background:var(--marinho);color:#fff;padding:3px 10px;margin:2px 4px 0 0}
 .btq{border:1px solid var(--linha);background:var(--papel);color:var(--tinta2);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:500}.btq[aria-pressed=true]{background:var(--marinho);color:#fff;border-color:var(--marinho)}
 .quadro{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:8px;overflow-x:auto}
@@ -143,7 +150,8 @@ th.cnum{min-width:150px}
  .cxs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.cx{padding:7px 2px;font-size:13px}
  .nums{grid-template-columns:repeat(2,1fr);gap:8px}.n{padding:10px 12px}.n b{font-size:26px}.n span{font-size:10.5px}.n::after{font-size:30px}
  .novo{margin-left:0}.btq{display:none}
- .ordsel{order:5;width:100%;font-size:14px;padding:8px 12px}
+ .sel2{order:5;width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr}.sel2 #ord{grid-column:1/-1}
+ .ordsel{width:100%;font-size:14px;padding:8px 12px}
  .topo .eu{display:none}
  .topo::before{width:300px;height:300px;left:-195px;top:-240px}
  .topo-in{min-height:64px;gap:10px;flex-wrap:wrap}
@@ -186,10 +194,12 @@ th.cnum{min-width:150px}
       <div class="barra">
         <div class="chips" id="chips" role="group" aria-label="Ver"></div>
         <select class="ver" id="ver" aria-label="Ver"></select>
+        <div class="sel2">
         <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
         <button class="btq" id="btQuadro" type="button" aria-pressed="false">▦ Quadro</button>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
+        </div>
         <button class="novo" id="btNovo" type="button">+ Nova</button>
       </div>
       <div class="nums">
@@ -402,7 +412,7 @@ function desenhaLista(){
   $('cxs').innerHTML = D.caixas.map(function(c){ return '<button class="cx" type="button" data-cx="' + esc(c.nome) + '" aria-pressed="' + (st.cx === c.nome) + '">' + esc(c.nome === 'DOP Matriz' && innerWidth < 900 ? 'Matriz' : c.nome) + '</button>'; }).join('');
   var nNA = D.itens.filter(function(it){ return (!st.cx || it.cx === st.cx) && naoAberta(it); }).length;
   var fs = (st.f === 'pessoa' ? [['pessoa', '👤 ' + st.quem]] : []).concat(FILTROS).filter(function(f){ return (f[0] !== 'novas' || nNovas) && (f[0] !== 'naoabertas' || nNA || st.f === 'naoabertas'); });
-  $('chips').innerHTML = fs.map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
+  $('chips').innerHTML = fs.filter(function(f){ return (f[0] !== 'vencidas' && f[0] !== 'chefe') || st.f === f[0]; }).map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
   $('ver').innerHTML = fs.map(function(f){ return '<option value="' + f[0] + '"' + (st.f === f[0] ? ' selected' : '') + '>Ver: ' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + ' ▾</option>'; }).join('');
   // números da caixa (ou de todas, em Minhas tarefas)
   var ab = D.itens.filter(function(it){ return aberto(it) && (st.f !== 'pessoa' || ehDe(it, st.quem)) && (!st.cx || it.cx === st.cx) && (!st.tp || it.tipo === st.tp) && (st.f !== 'minhas' && st.f !== 'falta' || sou(it)) && (st.f !== 'falta' || !it.evid); });
@@ -415,12 +425,12 @@ function desenhaLista(){
   if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
   var linhas = l.map(function(it){
-    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + stPill(it) + (stt(it) === 'af' && sou(it) ? '<button class="mini" type="button" data-come="' + esc(it.id) + '">▶ Comecei</button>' : '') + (ehSub(it) ? '<span class="tag">🧩 Subtarefa</span>' : '') + tagAg(it) + tagPerg(it) + (temNovidade(it) ? '<span class="tag msg">💬 Novo</span>' : '') + (naoAberta(it) ? '<span class="tag na">🆕 Não aberta</span>' : '');
+    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + (stt(it) === 'af' && sou(it) ? '<button class="mini" type="button" data-come="' + esc(it.id) + '">▶ Comecei</button>' : '') + (ehSub(it) ? '<span class="tag">🧩 Subtarefa</span>' : '') + tagAg(it) + tagPerg(it) + (temNovidade(it) ? '<span class="tag nv">💬 Novo</span>' : '');
     return { it: it, s: s, tags: tags };
   });
-  var tab = '<div class="tabela"><table><thead><tr><th>Situação</th><th class="cnum">Número</th><th>Entrada</th><th>A que se refere</th><th>Tarefa</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>' +
-    linhas.map(function(x){ var it = x.it; return '<tr data-id="' + esc(it.id) + '"' + ' class="' + (st.sel === it.id ? 'sel ' : '') + (naoAberta(it) ? 'na ' : '') + (it.fechada ? 'fech' : '') + '"' + '><td><span class="sit ' + x.s.c + '">' + x.s.t + '</span><br>' + x.tags + '</td><td>' + numHtml(it) + '</td><td>' + entradaTxt(it) + '</td><td>' + esc(it.assunto) + '</td><td>' + esc(it.tarefa) + '</td><td>' + esc(it.resp) + '</td><td>' + (it.fechada ? 'fechada ' + dm(it.fechado) : dm(prazoEf(it))) + '</td></tr>'; }).join('') + '</tbody></table></div>';
-  var cards = '<div class="cards">' + linhas.map(function(x){ var it = x.it; return '<div class="item' + (naoAberta(it) ? ' na' : '') + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><div class="l1"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><span class="numdoc">' + esc(it.num || '—') + '</span></div><div class="l2">' + (entradaTxt(it) ? '<small style="color:var(--tinta2)">Entrou ' + entradaTxt(it) + ' · </small>' : '') + esc(it.assunto || it.tarefa) + ' · <b>' + esc(it.resp || 'sem responsável') + '</b></div>' + (x.tags ? '<div>' + x.tags + '</div>' : '') + '</div>'; }).join('') + '</div>';
+  var tab = '<div class="tabela"><table><thead><tr><th style="width:190px">Status</th><th>Demanda</th><th style="width:140px">Responsável</th><th style="width:130px">Prazo</th></tr></thead><tbody>' +
+    linhas.map(function(x){ var it = x.it; return '<tr data-id="' + esc(it.id) + '"' + ' class="' + (st.sel === it.id ? 'sel ' : '') + (naoAberta(it) ? 'na ' : '') + (it.fechada ? 'fech' : '') + '"' + '><td>' + stPill(it) + '</td><td><div class="dm1">' + numHtml(it) + (entradaTxt(it) ? '<span class="ent">entrou ' + entradaTxt(it) + '</span>' : '') + '</div><div class="dm2">' + esc(it.assunto || '—') + '</div>' + (it.tarefa ? '<div class="dm3">' + esc(it.tarefa) + '</div>' : '') + (x.tags ? '<div style="margin-top:4px">' + x.tags + '</div>' : '') + '</td><td>' + esc(it.resp || '—') + '</td><td><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div class="ent" style="margin:4px 0 0 4px">' + (it.fechada ? 'fechada ' + dm(it.fechado) : (prazoEf(it) ? dm(prazoEf(it)) : '')) + '</div></td></tr>'; }).join('') + '</tbody></table></div>';
+  var cards = '<div class="cards">' + linhas.map(function(x){ var it = x.it; return '<div class="item' + (naoAberta(it) ? ' na' : '') + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><div class="l1">' + stPill(it) + '<span class="numdoc">' + esc(it.num || '—') + '</span></div><div class="l2">' + esc(it.assunto || it.tarefa) + '</div><div class="l3"><b>' + esc(it.resp || 'sem responsável') + '</b><span class="sit ' + x.s.c + '">' + x.s.t + '</span></div>' + (x.tags ? '<div style="margin-top:4px">' + x.tags + '</div>' : '') + '</div>'; }).join('') + '</div>';
   if (st.quadro && innerWidth > 900) {
     $('lista').innerHTML = '<div class="quadro">' + STO.map(function(k){ var lk = linhas.filter(function(x){ return stt(x.it) === k; });
       return '<section class="qcol"><h4><span class="stp ' + k + '">' + STN[k] + '</span><b>' + lk.length + '</b></h4>' + lk.map(function(x){ var it = x.it; return '<div class="item' + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div style="font-weight:700;margin-top:4px">' + esc(it.num || '—') + '</div><div>' + esc(it.assunto || it.tarefa) + '</div><small style="color:var(--tinta2)">' + esc(it.resp || 'sem responsável') + (mostraCx ? ' · ' + esc(it.cx) : '') + '</small></div>'; }).join('') + '</section>'; }).join('') + '</div>';
@@ -626,7 +636,7 @@ function desenhaChefe(){
       '<input class="obsCh" placeholder="Sua resposta">' +
       '<div class="bts"><button class="btn b-ok" type="button" data-resp="1">💬 Responder</button></div></article>'; }
     return '<article class="val" data-cid="' + esc(it.id) + '"><div class="l1"><span class="sit ' + s.c + '">' + s.t + '</span><span class="numdoc">' + esc(it.cx) + ' · ' + esc(it.num || '—') + '</span></div>' +
-      '<p class="as" data-abre="' + esc(it.id) + '">' + esc(it.assunto || it.tarefa) + (temNovidade(it) ? ' <span class="tag msg">💬 Novo</span>' : '') + '</p><div>' + stPill(it) + tagAg(it) + '</div>' +
+      '<p class="as" data-abre="' + esc(it.id) + '">' + esc(it.assunto || it.tarefa) + (temNovidade(it) ? ' <span class="tag nv">💬 Novo</span>' : '') + '</p><div>' + stPill(it) + tagAg(it) + '</div>' +
       '<p style="font-size:13px;color:var(--tinta2)">Tarefa: ' + esc(it.tarefa || '—') + ' · ' + esc(it.resp || 'sem responsável') + '</p>' +
       (it.evid ? '<p class="ev"><b>Evidência:</b> ' + esc(it.evid) + '</p>' : '') +
       (m.length ? '<div class="conv">' + m.map(function(x){ return '<div class="msg ' + (!x.email ? 'sis' : x.email === D.eu.email ? 'mi' : 'ch') + '"><b>' + esc(x.nome) + ' · ' + esc(x.quando) + '</b>' + esc(x.txt) + '</div>'; }).join('') + '</div>' : '') +
