@@ -23,7 +23,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .acoes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .brasao-w{position:relative;flex:none;display:flex;z-index:2}
 .brasao-w::before{content:"";position:absolute;left:50%;top:50%;width:3200px;height:3200px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;
- background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 .4deg,transparent .4deg 10deg),repeating-radial-gradient(circle,transparent 0 22px,rgba(255,255,255,.10) 22px 24px,transparent 24px 26px)}
+ background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.06) 0 .4deg,transparent .4deg 10deg),repeating-radial-gradient(circle,transparent 0 22px,rgba(255,255,255,.10) 22px 24px,transparent 24px 26px);
+ -webkit-mask:radial-gradient(circle,#000 0 150px,transparent 430px);mask:radial-gradient(circle,#000 0 150px,transparent 430px)}
 .titulo,.acoes{position:relative;z-index:2}
 .brasao{width:96px;height:96px;flex:none;display:block}
 .topo .eu{font-size:13px;background:rgba(255,255,255,.12);padding:5px 11px;border-radius:999px}
@@ -66,6 +67,7 @@ tbody tr{cursor:pointer}tbody tr:hover td{background:rgba(43,76,117,.05)}
 tr.na td:first-child{box-shadow:inset 4px 0 0 #2E9A7D}
 .item.na{box-shadow:inset 4px 0 0 #2E9A7D}
 tr.fech td{opacity:.55}.item.fech{opacity:.55}
+.val.pes{cursor:pointer}.val.pes:hover{border-color:var(--marinho2)}
 .val.fech{opacity:.7;background:var(--cin-bg)}
 .b-reab{background:var(--papel);color:var(--marinho2);border:2px solid var(--marinho2)!important}
 tr.sel td{background:rgba(43,76,117,.10)!important}
@@ -73,7 +75,7 @@ tr.sel td{background:rgba(43,76,117,.10)!important}
 .s-v{background:var(--verm-bg);color:var(--vinho)}.s-l{background:var(--lar-bg);color:var(--lar)}.s-a{background:var(--ama-bg);color:var(--ama)}.s-c{background:var(--cin-bg);color:var(--tinta2)}.s-ok{background:var(--verde-bg);color:var(--verde)}.s-az{background:var(--azul-bg);color:var(--marinho2)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--linha);border-radius:6px;padding:1px 6px;color:var(--tinta2);margin:2px 4px 0 0;white-space:nowrap}
 .tag.na{border-color:#1F6E5A;color:#1F6E5A;background:#E2F4EE}
-.tag.ch{border-color:var(--marinho2);color:var(--marinho2)}.tag.msg{border-color:var(--vermelho);color:var(--vinho);background:var(--creme)}
+.tag.ch{border-color:var(--marinho2);color:var(--marinho2)}.tag.pg{border-color:var(--lar);color:var(--lar);background:var(--lar-bg)}.tag.rs{border-color:var(--verde);color:var(--verde);background:var(--verde-bg)}.tag.msg{border-color:var(--vermelho);color:var(--vinho);background:var(--creme)}
 .numdoc{color:var(--marinho2);font-weight:700}
 a.numdoc{text-decoration:underline}
 .cards{display:none}
@@ -137,6 +139,7 @@ th.cnum{min-width:150px}
  .topo-in{min-height:64px;gap:10px;flex-wrap:wrap}
  .titulo{padding-left:72px}.titulo h1{font-size:17px}.titulo p{font-size:10px}
  .brasao{width:56px;height:56px}.brasao-w{order:2}
+ .brasao-w::before{-webkit-mask:radial-gradient(circle,#000 0 60px,transparent 150px);mask:radial-gradient(circle,#000 0 60px,transparent 150px)}
  .acoes{order:3;width:100%}
  .fila-chefe{grid-template-columns:minmax(0,1fr)}
  .resumo-cx{grid-template-columns:1fr 1fr;gap:8px}.rc{padding:8px 10px;font-size:12px}.rc b{font-size:14px}
@@ -173,6 +176,7 @@ th.cnum{min-width:150px}
       <div class="barra">
         <div class="chips" id="chips" role="group" aria-label="Ver"></div>
         <select class="ver" id="ver" aria-label="Ver"></select>
+        <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
         <button class="novo" id="btNovo" type="button">+ Nova</button>
       </div>
@@ -180,7 +184,7 @@ th.cnum{min-width:150px}
         <button class="n a" type="button" data-f="aberto" data-ic="📋"><b id="nAb">0</b><span>Em aberto</span></button>
         <button class="n v" type="button" data-f="vencidas" data-ic="⏰"><b id="nVe">0</b><span>Vencidas</span></button>
         <button class="n l" type="button" data-f="aberto" data-ic="⚡"><b id="nPe">0</b><span>Até 3 dias</span></button>
-        <button class="n c" type="button" data-f="chefe" data-ic="👀"><b id="nCh">0</b><span>Aguarda chefe</span></button>
+        <button class="n c" type="button" data-f="chefe" data-ic="❓"><b id="nCh">0</b><span>Aguarda chefe</span></button>
       </div>
       <div class="corpo sem-ficha" id="corpo">
         <div class="lista" id="lista"></div>
@@ -209,13 +213,13 @@ th.cnum{min-width:150px}
 var LINK_DADOS = "https://script.google.com/macros/s/AKfycbw8ONQZ0wQgYbMjITlOrxxRV10nKPJ6-nCjQGeu2lejJ0fB9SCp2cpKOLfNOHrM9GPd/exec";
 var CLIENT_ID = "82506745618-nm6333a61jkugrb7hhltum50o6nsipp5.apps.googleusercontent.com";
 var D = null, TK = null, GIS = false;
-var st = { ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'validar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
+var st = { tp: '', quem: '', ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'validar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
 var VISTO = {};
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 try { TK = localStorage.getItem('sd_tk') || sessionStorage.getItem('sd_tk'); } catch (e) {}
-try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f) st.f = _s.f; if (_s.ord) st.ord = _s.ord; } } catch (e) {}
-function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord })); } catch (e) {} }
+try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; } } catch (e) {}
+function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp })); } catch (e) {} }
 
 /* ---------- login ---------- */
 function setTk(t){ TK = t; try { if (t) localStorage.setItem('sd_tk', t); else { localStorage.removeItem('sd_tk'); sessionStorage.removeItem('sd_tk'); } } catch (e) {} }
@@ -260,6 +264,7 @@ function mostraSemAcesso(q){
 
 /* ---------- regras ---------- */
 function nomes(r){ return String(r || '').split(/[,;\/]| e /).map(function(n){ return n.trim(); }).filter(String); }
+function ehDe(it, q){ q = String(q).toLowerCase(); return nomes(it.resp).some(function(n){ return n.toLowerCase() === q; }) || (!nomes(it.resp).length && q === '(sem responsável)'); }
 function sou(it){ var eu = D.eu.nome.toLowerCase(); return nomes(it.resp).some(function(n){ return n.toLowerCase() === eu; }); }
 function souChefe(cx){ return D.eu.chefeDe.indexOf(cx) >= 0; }
 function ehChefeAlgum(){ return D.eu.chefeDe.length > 0; }
@@ -272,6 +277,10 @@ function dias(it){ var p = prazoEf(it); if (!p) return null; return Math.round((
 function aberto(it){ return !it.fechada; }
 function fechadaHoje(it){ return it.fechada && !it.noHist; }
 function aguardaChefe(it){ return !it.fechada && it.evid !== '' && it.val === '' && !filhosAbertos(it).length; }
+function pergunta(it){ return !it.fechada && /perguntar ao (chefe|diretor)/i.test(it.tarefa + ' ' + it.prov); }
+function chefeRespondeu(it){ if (!pergunta(it) || !it.obs) return false; var m = msgs(it.id).filter(function(x){ return x.email; }); return !m.length || m[m.length - 1].txt === it.obs; }
+function aguardaResp(it){ return pergunta(it) && !chefeRespondeu(it); }
+function tagPerg(it){ return aguardaResp(it) ? '<span class="tag pg">❓ Aguarda chefe</span>' : chefeRespondeu(it) ? '<span class="tag rs">💬 Chefe respondeu</span>' : ''; }
 function filhosAbertos(it){ return (it.filhos || []).filter(function(f){ return !f.evid; }); }
 function devolvida(it){ return it.val.indexOf('↩') === 0; }
 function situacao(it){
@@ -313,17 +322,20 @@ function salvaVisto(){ try { localStorage.setItem('sd_visto_' + D.eu.email, JSON
 function marcarVisto(id){ VISTO[id] = Date.now(); salvaVisto(); }
 
 /* ---------- filtros ---------- */
-var FILTROS = [['aberto','Em aberto'],['naoabertas','🆕 Não abertas'],['minhas','Minhas tarefas'],['falta','Falta eu fazer'],['novas','💬 Novidades'],['vencidas','Vencidas'],['chefe','Aguarda chefe'],['fechadas','Fechadas']];
+var FILTROS = [['aberto','Em aberto'],['naoabertas','🆕 Não abertas'],['minhas','Minhas tarefas'],['falta','Falta eu fazer'],['novas','💬 Novidades'],['vencidas','Vencidas'],['chefe','❓ Aguarda chefe'],['respondeu','💬 Chefe respondeu'],['fechadas','Fechadas']];
 function itensDaTela(){
   var base = st.f === 'fechadas' ? D.itens.filter(fechadaHoje).concat(D.fechadas) : D.itens.filter(function(it){ return aberto(it) || (st.f === 'aberto' && fechadaHoje(it)); });
   var l = base.filter(function(it){
     if (st.cx && it.cx !== st.cx) return false;
+    if (st.tp && it.tipo !== st.tp) return false;
+    if (st.f === 'pessoa') return ehDe(it, st.quem);
     if (st.f === 'minhas') return sou(it);
     if (st.f === 'falta') return sou(it) && !it.evid;
     if (st.f === 'naoabertas') return naoAberta(it);
     if (st.f === 'novas') return temNovidade(it);
     if (st.f === 'vencidas') { var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }
-    if (st.f === 'chefe') return aguardaChefe(it);
+    if (st.f === 'chefe') return aguardaResp(it);
+    if (st.f === 'respondeu') return chefeRespondeu(it);
     return true;
   });
   if (st.ord === 'novas') l.sort(function(a, b){ return cmpEntrada(b, a); });
@@ -332,7 +344,7 @@ function itensDaTela(){
   l.sort(function(a, b){ return (a.fechada ? 1 : 0) - (b.fechada ? 1 : 0); });
   return l;
 }
-function todasCaixas(){ return st.f === 'minhas' || st.f === 'novas' || st.f === 'falta'; }
+function todasCaixas(){ return st.f === 'pessoa' || st.f === 'minhas' || st.f === 'novas' || st.f === 'falta'; }
 
 /* ---------- desenho ---------- */
 function receber(r){
@@ -358,21 +370,21 @@ function desenhaLista(){
   D.fechadas.forEach(function(it){ it.noHist = true; });
   $('cxs').innerHTML = D.caixas.map(function(c){ return '<button class="cx" type="button" data-cx="' + esc(c.nome) + '" aria-pressed="' + (st.cx === c.nome) + '">' + esc(c.nome === 'DOP Matriz' && innerWidth < 900 ? 'Matriz' : c.nome) + '</button>'; }).join('');
   var nNA = D.itens.filter(function(it){ return (!st.cx || it.cx === st.cx) && naoAberta(it); }).length;
-  var fs = FILTROS.filter(function(f){ return (f[0] !== 'novas' || nNovas) && (f[0] !== 'naoabertas' || nNA || st.f === 'naoabertas'); });
+  var fs = (st.f === 'pessoa' ? [['pessoa', '👤 ' + st.quem]] : []).concat(FILTROS).filter(function(f){ return (f[0] !== 'novas' || nNovas) && (f[0] !== 'naoabertas' || nNA || st.f === 'naoabertas'); });
   $('chips').innerHTML = fs.map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
   $('ver').innerHTML = fs.map(function(f){ return '<option value="' + f[0] + '"' + (st.f === f[0] ? ' selected' : '') + '>Ver: ' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + ' ▾</option>'; }).join('');
   // números da caixa (ou de todas, em Minhas tarefas)
-  var ab = D.itens.filter(function(it){ return aberto(it) && (!st.cx || it.cx === st.cx) && (st.f !== 'minhas' && st.f !== 'falta' || sou(it)) && (st.f !== 'falta' || !it.evid); });
+  var ab = D.itens.filter(function(it){ return aberto(it) && (st.f !== 'pessoa' || ehDe(it, st.quem)) && (!st.cx || it.cx === st.cx) && (!st.tp || it.tipo === st.tp) && (st.f !== 'minhas' && st.f !== 'falta' || sou(it)) && (st.f !== 'falta' || !it.evid); });
   $('nAb').textContent = ab.length;
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
-  $('nCh').textContent = ab.filter(aguardaChefe).length;
-  $('ord').value = st.ord;
+  $('nCh').textContent = ab.filter(aguardaResp).length;
+  $('ord').value = st.ord; $('tp').value = st.tp;
   var l = itensDaTela();
-  if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
+  if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
   var linhas = l.map(function(it){
-    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + (aguardaChefe(it) ? '<span class="tag ch">✔️ Feito · aguarda chefe</span>' : (!it.fechada && !it.evid && !filhosAbertos(it).length ? '<span class="tag">✍️ Falta evidência</span>' : '')) + (temNovidade(it) ? '<span class="tag msg">💬 Novo</span>' : '') + (naoAberta(it) ? '<span class="tag na">🆕 Não aberta</span>' : '');
+    var s = situacao(it), tags = (mostraCx ? '<span class="tag">' + esc(it.cx) + '</span>' : '') + tagPerg(it) + (aguardaChefe(it) ? '<span class="tag ch">✔️ Feito · para validar</span>' : (!it.fechada && !it.evid && !filhosAbertos(it).length ? '<span class="tag">✍️ Falta evidência</span>' : '')) + (temNovidade(it) ? '<span class="tag msg">💬 Novo</span>' : '') + (naoAberta(it) ? '<span class="tag na">🆕 Não aberta</span>' : '');
     return { it: it, s: s, tags: tags };
   });
   var tab = '<div class="tabela"><table><thead><tr><th>Situação</th><th class="cnum">Número</th><th>Entrada</th><th>A que se refere</th><th>Tarefa</th><th>Responsável</th><th>Prazo</th></tr></thead><tbody>' +
@@ -430,7 +442,7 @@ function desenhaFicha(){
   var chefe = souChefe(it.cx) && !it.fechada && !st.novo;
   var s = st.novo ? null : situacao(it);
   var h = '<div class="ficha-topo"><h3>' + (st.novo ? 'Nova demanda' : esc(it.cx) + ' · ' + esc(it.num || 'demanda')) + '</h3><button class="fechar" type="button" id="fFechar">' + (innerWidth < 900 ? '← Voltar' : 'Fechar ✕') + '</button></div>';
-  if (s) h += '<div><span class="sit ' + s.c + '">' + s.t + '</span>' + (aguardaChefe(it) ? ' <span class="tag ch">👀 Aguarda chefe</span>' : '') + '</div>';
+  if (s) h += '<div><span class="sit ' + s.c + '">' + s.t + '</span>' + ' ' + tagPerg(it) + (aguardaChefe(it) ? ' <span class="tag ch">✔️ Feito · para validar</span>' : '') + '</div>';
   if (it.origem && !it.fechada) h += '<div class="ordem"><b>📤 Ordem do chefe</b>' + esc(it.tarefa) + '<small>Lance abaixo, em Evidência, o que foi feito. A resposta sobe sozinha para a ' + esc((acha(it.origem) || {}).cx || 'caixa de origem') + '.</small></div>';
   if (it.link && !st.novo) h += '<div>' + numHtml(it) + ' <span style="font-size:12px;color:var(--tinta2)">(abre no PRODOC)</span></div>';
   h += '<form id="fForm" autocomplete="off">';
@@ -495,17 +507,23 @@ function confirmaSair(){ if (avisoSair) { avisoSair = false; return true; } avis
 
 /* ---------- ações ---------- */
 function ocupado(b){ st.ocupado = b; Array.prototype.forEach.call(document.querySelectorAll('#ficha .btn, .val .btn'), function(x){ x.disabled = b; }); }
-function enviar(corpo, okMsg, depois){
-  if (st.ocupado) return; ocupado(true);
-  chamar(corpo).then(function(r){
-    ocupado(false);
-    if (r.erro) { toast(r.msg || 'Não foi possível gravar.', true); return; }
-    if (r.aviso) { toast(r.aviso, true); return; }
-    st.sujo = false; toast(okMsg);
-    if (depois) depois(r);
-    receber(r);
-  }).catch(function(e){ ocupado(false); if (e.message !== 'login') toast('Falhou a conexão. Nada foi gravado. Tente de novo.', true); });
+var FILA = Promise.resolve(), PEND = 0;
+function enviar(corpo, okMsg, depois, local){
+  if (!local) {            // ações que precisam da resposta (criar, despachar): espera com aviso
+    if (st.ocupado) return; ocupado(true); toast('Gravando…');
+  } else {                 // ações rápidas: a tela muda na hora e grava por trás
+    local(); st.sujo = false; desenhar(); toast(okMsg);
+  }
+  PEND++;
+  FILA = FILA.then(function(){ return chamar(typeof corpo === 'function' ? corpo() : corpo); }).then(function(r){
+    PEND--; if (!local) ocupado(false);
+    if (r.erro || r.aviso) { toast((r.aviso || r.msg || 'Não foi possível gravar.') + (local ? ' A tela foi atualizada.' : ''), true); if (local) buscar(true); return; }
+    (r.itens || []).forEach(function(x){ var l = acha(x.id); if (l) l.versao = x.versao; });
+    if (!local) { st.sujo = false; toast(okMsg); if (depois) depois(r); }
+    if (PEND === 0 && !st.sujo) receber(r);
+  }).catch(function(e){ PEND--; if (!local) ocupado(false); if (e.message !== 'login') { toast('Falhou a conexão. ' + (local ? 'A última ação pode não ter sido gravada: confira.' : 'Nada foi gravado. Tente de novo.'), true); if (local) buscar(true); } });
 }
+function msgLocal(id, txt){ D.conversas[id] = (D.conversas[id] || []).concat([{ ts: Date.now(), quando: 'agora', nome: D.eu.nome, email: D.eu.email, txt: txt }]); VISTO[id] = Date.now() + 5000; }
 function salvarFicha(ev){
   ev.preventDefault();
   var fm = $('fForm'), c = {};
@@ -516,37 +534,56 @@ function salvarFicha(ev){
     enviar({ acao: 'salvar', cx: fm.elements.cx.value, campos: c }, 'Demanda criada.', function(r){ st.novo = false; st.sel = r.ok.id; st.cx = fm.elements.cx.value; });
   } else {
     var it = acha(st.sel);
-    enviar({ acao: 'salvar', id: st.sel, versao: it.versao, campos: c }, 'Salvo na planilha.');
+    var idS = st.sel;
+    enviar(function(){ return { acao: 'salvar', id: idS, versao: it.versao, campos: c }; }, 'Salvo.', null, function(){ var ev0 = it.evid; Object.keys(c).forEach(function(k){ it[k] = c[k]; }); if (it.evid !== ev0 && devolvida(it)) it.val = ''; });
   }
 }
 function validar(tipo, id, obs){
   if (tipo === 'corrigir' && !obs) { toast('Escreva o que precisa corrigir.', true); return; }
   var it = acha(id);
   if (tipo === 'ok' && !it.evid) { toast('Ainda não tem evidência. Use ↩️ Corrigir ou ⛔ Cancelar.', true); return; }
-  if (tipo === 'reabrir') { enviar({ acao: 'reabrir', id: id }, 'Reaberta. Voltou para Em aberto.'); return; }
+  if (tipo === 'reabrir') { enviar({ acao: 'reabrir', id: id }, 'Reaberta. Voltou para Em aberto.', null, function(){ if (it.noHist) { D.fechadas = D.fechadas.filter(function(x){ return x !== it; }); D.itens.push(it); it.noHist = false; } it.val = ''; it.fechada = false; it.fechado = ''; D.itens.forEach(function(f){ if (f.origem === id && f.fechada && String(f.obs).indexOf('Fechada junto') === 0) { f.val = ''; f.fechada = false; } }); }); return; }
   var msg = { ok: 'Validada. Fica cinza até as 23h; dá para desfazer.', corrigir: 'Devolvida para corrigir.', cancelar: 'Cancelada. Fica cinza até as 23h; dá para desfazer.' }[tipo];
-  enviar({ acao: 'validar', id: id, tipo: tipo, obs: obs || '' }, msg);
+  enviar({ acao: 'validar', id: id, tipo: tipo, obs: obs || '' }, msg, null, function(){
+    if (obs) { msgLocal(id, obs); it.obs = obs; }
+    if (tipo === 'corrigir') { it.val = '↩️ Corrigir'; return; }
+    var v = tipo === 'ok' ? '✅ Validado' : '⛔ Cancelado';
+    [it].concat(D.itens.filter(function(f){ return f.origem === id && !f.fechada; })).forEach(function(x){ x.val = v; x.fechada = true; x.fechado = D.hoje; });
+  });
 }
 
 /* ---------- tela do chefe ---------- */
-var FCH = [['validar','Para validar'],['vencidas','Vencidas'],['devolvidas','Devolvidas'],['aguardando','Aguardando seção']];
+var FCH = [['militar','👤 Por militar'],['perguntas','❓ Perguntas'],['validar','Para validar'],['vencidas','Vencidas'],['devolvidas','Devolvidas'],['aguardando','Aguardando seção']];
 function desenhaChefe(){
   var todasMinhas = D.itens.filter(function(it){ return souChefe(it.cx); });
   var minhas = todasMinhas.filter(aberto);
   var hoje = todasMinhas.filter(fechadaHoje);
-  var cont = { validar: minhas.filter(aguardaChefe), vencidas: minhas.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }), devolvidas: minhas.filter(devolvida), aguardando: minhas.filter(function(it){ return filhosAbertos(it).length; }) };
+  var porNome = {};
+  minhas.forEach(function(it){ var ns = nomes(it.resp); if (!ns.length) ns = ['(sem responsável)']; ns.forEach(function(n){ var o = porNome[n] = porNome[n] || { n: n, ab: 0, ve: 0, fe: 0, ch: 0 }; o.ab++; var d = dias(it); if (d !== null && d < 0 && !filhosAbertos(it).length) o.ve++; if (!it.evid) o.fe++; if (aguardaChefe(it)) o.ch++; }); });
+  var listaNomes = Object.keys(porNome).map(function(k){ return porNome[k]; }).sort(function(a, b){ return (b.ve - a.ve) || (b.ab - a.ab); });
+  var cont = { militar: listaNomes, perguntas: minhas.filter(aguardaResp), validar: minhas.filter(aguardaChefe), vencidas: minhas.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }), devolvidas: minhas.filter(devolvida), aguardando: minhas.filter(function(it){ return filhosAbertos(it).length; }) };
   $('chipsCh').innerHTML = FCH.map(function(f){ return '<button class="chip" type="button" data-fch="' + f[0] + '" aria-pressed="' + (st.fch === f[0]) + '">' + f[1] + ' (' + cont[f[0]].length + ')</button>'; }).join('');
   $('verCh').innerHTML = FCH.map(function(f){ return '<option value="' + f[0] + '"' + (st.fch === f[0] ? ' selected' : '') + '>Ver: ' + f[1] + ' (' + cont[f[0]].length + ') ▾</option>'; }).join('');
   $('resumoCx').innerHTML = D.eu.chefeDe.map(function(cx){
     var a = D.itens.filter(function(it){ return it.cx === cx && aberto(it); }), v = a.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
-    return '<div class="rc"><b>' + esc(cx) + '</b>' + a.length + ' abertas · ' + (v ? '<em>' + v + ' vencidas</em>' : '0 vencidas') + ' · ' + a.filter(aguardaChefe).length + ' p/ validar</div>';
+    return '<div class="rc"><b>' + esc(cx) + '</b>' + a.length + ' abertas · ' + (v ? '<em>' + v + ' vencidas</em>' : '0 vencidas') + ' · ' + a.filter(aguardaChefe).length + ' p/ validar' + (a.filter(aguardaResp).length ? ' · <em>' + a.filter(aguardaResp).length + ' pergunta(s)</em>' : '') + '</div>';
   }).join('');
+  if (st.fch === 'militar') {
+    $('filaChefe').innerHTML = listaNomes.length ? listaNomes.map(function(o){ return '<article class="val pes" data-quem="' + esc(o.n) + '"><div class="l1"><b style="font-size:16px">' + esc(o.n) + '</b><span class="sit s-az">' + o.ab + ' em aberto</span></div><p style="font-size:13.5px">' + (o.ve ? '<span class="sit s-v">🔴 ' + o.ve + (o.ve === 1 ? ' vencida' : ' vencidas') + '</span> ' : '') + '<span class="sit s-c">✍️ ' + o.fe + ' sem evidência</span> <span class="sit s-ok">👀 ' + o.ch + ' p/ validar</span></p><p style="font-size:12.5px;color:var(--tinta2)">Toque para ver as tarefas</p></article>'; }).join('') : '<p class="vazio">Nada em aberto.</p>';
+    return;
+  }
   var l = cont[st.fch].slice().sort(ordem);
   if (st.fch === 'validar') l = l.concat(hoje);
-  if (!l.length) { $('filaChefe').innerHTML = '<p class="vazio">' + (st.fch === 'validar' ? 'Nada esperando validação. 👍' : 'Nada aqui.') + '</p>'; return; }
+  if (!l.length) { $('filaChefe').innerHTML = '<p class="vazio">' + (st.fch === 'validar' ? 'Nada esperando validação. 👍' : st.fch === 'perguntas' ? 'Nenhuma pergunta esperando resposta. 👍' : 'Nada aqui.') + '</p>'; return; }
   $('filaChefe').innerHTML = l.map(function(it){
     var s = situacao(it), m = msgs(it.id).slice(-2);
     if (it.fechada) return '<article class="val fech" data-cid="' + esc(it.id) + '"><div class="l1"><span class="sit ' + s.c + '">' + s.t + '</span><span class="numdoc">' + esc(it.cx) + ' · ' + esc(it.num || '—') + '</span></div><p class="as" data-abre="' + esc(it.id) + '">' + esc(it.assunto || it.tarefa) + '</p><p style="font-size:12.5px;color:var(--tinta2)">Fechada hoje. Vai para o Histórico às 23h.</p><input class="obsCh" hidden><div class="bts"><button class="btn b-reab" type="button" data-v="reabrir">↩️ Desfazer</button></div></article>';
+    if (st.fch === 'perguntas') { m = msgs(it.id).slice(-3); return '<article class="val" data-cid="' + esc(it.id) + '"><div class="l1"><span class="tag pg">❓ Pergunta ao chefe</span><span class="numdoc">' + esc(it.cx) + ' · ' + esc(it.num || '—') + '</span></div>' +
+      '<p class="as" data-abre="' + esc(it.id) + '">' + esc(it.assunto || it.tarefa) + '</p>' +
+      '<p style="font-size:13px;color:var(--tinta2)">' + esc(it.resp || 'sem responsável') + ' · prazo ' + dm(prazoEf(it)) + '</p>' +
+      (m.length ? '<div class="conv">' + m.map(function(x){ return '<div class="msg ' + (!x.email ? 'sis' : x.email === D.eu.email ? 'mi' : 'ch') + '"><b>' + esc(x.nome) + ' · ' + esc(x.quando) + '</b>' + esc(x.txt) + '</div>'; }).join('') + '</div>' : '<p style="font-size:13px;color:var(--tinta2)">Sem mensagem escrita. Toque no assunto para ver a ficha.</p>') +
+      '<input class="obsCh" placeholder="Sua resposta">' +
+      '<div class="bts"><button class="btn b-ok" type="button" data-resp="1">💬 Responder</button></div></article>'; }
     return '<article class="val" data-cid="' + esc(it.id) + '"><div class="l1"><span class="sit ' + s.c + '">' + s.t + '</span><span class="numdoc">' + esc(it.cx) + ' · ' + esc(it.num || '—') + '</span></div>' +
       '<p class="as" data-abre="' + esc(it.id) + '">' + esc(it.assunto || it.tarefa) + (temNovidade(it) ? ' <span class="tag msg">💬 Novo</span>' : '') + '</p>' +
       '<p style="font-size:13px;color:var(--tinta2)">Tarefa: ' + esc(it.tarefa || '—') + ' · ' + esc(it.resp || 'sem responsável') + '</p>' +
@@ -559,6 +596,8 @@ function desenhaChefe(){
 
 /* ---------- eventos ---------- */
 document.addEventListener('click', function(e){
+  var pq = e.target.closest('[data-quem]');
+  if (pq) { st.quem = pq.getAttribute('data-quem'); st.f = 'pessoa'; st.cx = ''; st.tela = 'lista'; fechaFicha(true); desenhar(); scrollTo(0, 0); return; }
   var t = e.target.closest('button, tr[data-id], .item[data-id], [data-abre], a');
   if (!t) return;
   if (t.tagName === 'A' && !t.hasAttribute('data-abre')) return;
@@ -571,13 +610,14 @@ document.addEventListener('click', function(e){
   if (t.id === 'btChefe') { if (st.sujo && !confirmaSair()) return; fechaFicha(true); st.tela = st.tela === 'chefe' ? 'lista' : 'chefe'; desenhar(); scrollTo(0, 0); return; }
   if (t.id === 'btNovo') { if (st.sujo && !confirmaSair()) return; st.novo = true; st.sel = null; desenhar(); return; }
   if (t.id === 'fFechar') { if (st.sujo && !confirmaSair()) return; fechaFicha(); return; }
-  if (t.id === 'fEnviar') { var tx = $('fMsg').value.trim(); if (!tx) return; enviar({ acao: 'conversar', id: st.sel, texto: tx }, 'Mensagem enviada.'); return; }
+  if (t.id === 'fEnviar') { var tx = $('fMsg').value.trim(); if (!tx) return; var idM = st.sel; enviar({ acao: 'conversar', id: idM, texto: tx }, 'Mensagem enviada.', null, function(){ msgLocal(idM, tx); if (souChefe(acha(idM).cx)) acha(idM).obs = tx; }); return; }
   if (t.id === 'dBt') {
     var o = $('dOrdem').value.trim(); if (!o) { toast('Escreva a ordem: ela vira a tarefa da seção.', true); return; }
     var dest = $('dDest').value;
     enviar({ acao: 'despachar', id: st.sel, destino: dest, ordem: o, resp: lerResp('dResp'), prazo: $('dPrazo').value }, 'Despachado para ' + dest + ' com a tarefa pronta.');
     return;
   }
+  if (t.hasAttribute('data-resp')) { var cr = t.closest('[data-cid]'), idR = cr.getAttribute('data-cid'), txR = cr.querySelector('.obsCh').value.trim(); if (!txR) { cr.querySelector('.obsCh').focus(); return; } enviar({ acao: 'conversar', id: idR, texto: txR }, 'Resposta enviada.', null, function(){ msgLocal(idR, txR); acha(idR).obs = txR; }); return; }
   if (t.hasAttribute('data-v')) {
     var card = t.closest('.val');
     if (card) validar(t.getAttribute('data-v'), card.getAttribute('data-cid'), card.querySelector('.obsCh').value.trim());
@@ -592,6 +632,7 @@ function setFiltro(f){
   guardaEstado(); fechaFicha(true); desenhar();
 }
 $('ver').addEventListener('change', function(){ setFiltro(this.value); });
+$('tp').addEventListener('change', function(){ st.tp = this.value; guardaEstado(); desenhaLista(); });
 $('ord').addEventListener('change', function(){ st.ord = this.value; guardaEstado(); desenhaLista(); });
 $('verCh').addEventListener('change', function(){ st.fch = this.value; desenhaChefe(); });
 document.addEventListener('submit', function(e){ if (e.target.id === 'fForm') salvarFicha(e); });
@@ -601,7 +642,7 @@ $('sair').addEventListener('click', function(e){ e.preventDefault(); setTk(null)
 var tt;
 function toast(m, erro){ var el = $('toast'); el.textContent = m; el.className = 'toast' + (erro ? ' erro' : ''); el.hidden = false; clearTimeout(tt); tt = setTimeout(function(){ el.hidden = true; }, erro ? 6000 : 2800); }
 setInterval(function(){
-  if (document.hidden || !D || st.ocupado) return;
+  if (document.hidden || !D || st.ocupado || PEND) return;
   var digitando = st.sujo || ($('fMsg') && $('fMsg').value) || ($('dOrdem') && $('dOrdem').value) || ($('fObs') && $('fObs').value) || Array.prototype.some.call(document.querySelectorAll('.obsCh'), function(x){ return x.value; });
   if (!digitando) buscar(true);
 }, 60000);
