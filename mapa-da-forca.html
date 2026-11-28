@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Painel do Mapa da Força · DOP</title><meta name="theme-color" content="#1C3553">
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<style>
+:root{--n:#1C3553;--r:#D93A35;--v:#A8282C;--bg:#EEF1F5;--line:#D5DBE3;--mut:#5E6E82;--ok:#1F7A4D;--am:#8A5A00;--bad:#B3261E;--blue:#1F5FAD}
+*{box-sizing:border-box}
+body{margin:0;background:#d9dee6;font-family:Roboto,"Segoe UI",Arial,sans-serif;color:var(--n);-webkit-text-size-adjust:100%}
+.wrap{max-width:440px;margin:0 auto;background:var(--bg);min-height:100vh;padding-bottom:30px}
+.g{padding-left:14px;padding-right:14px}
+.cab{display:block;width:100%;height:auto}
+.topo{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}
+.ctx{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:500}
+.volta{font:inherit;font-size:16px;font-weight:500;color:var(--n);background:#fff;border:1px solid var(--line);border-radius:99px;padding:8px 14px;min-height:40px}
+.selb{display:flex;align-items:center;justify-content:space-between;width:100%;font:inherit;font-size:17px;font-weight:500;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--n);min-height:52px;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.selb small{display:block;font-size:12px;color:var(--mut);font-weight:400;text-align:left}
+.selb em{font-style:normal;color:var(--r);font-size:20px}
+.fundo{position:fixed;inset:0;background:rgba(15,25,40,.45);z-index:20}
+.folha{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:#fff;border-radius:18px 18px 0 0;z-index:21;padding:8px 0 12px;max-height:80vh;overflow-y:auto}
+.folha .pu{width:40px;height:5px;border-radius:99px;background:#D5DBE3;margin:4px auto 6px}
+.folha h3{font-size:14px;color:var(--mut);font-weight:500;margin:4px 20px 6px;text-transform:uppercase;letter-spacing:.08em}
+.op{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;font-size:17px;padding:14px 20px;border:0;border-top:1px solid #EEF1F5;background:#fff;color:var(--n);text-align:left;min-height:52px}
+.op span{font-size:14px;font-weight:700}
+.op.on{background:#EEF1F5;font-weight:700}
+.hero{background:#fff;border-radius:16px;padding:18px;margin-top:12px;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.hero .l{font-size:16px;font-weight:500}
+.hero .big{font-size:56px;font-weight:700;line-height:1.05;margin:6px 0 2px}
+.hero .sub{font-size:15px;color:var(--mut)}
+.bar{height:12px;border-radius:99px;background:#E6EAF0;margin-top:12px;position:relative;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px}
+.cmp{font-size:14px;color:var(--mut);margin-top:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.k{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.k b{display:block;font-size:30px;line-height:1.1}
+.k span{font-size:13px;color:var(--mut)}
+h2{font-size:18px;margin:22px 0 10px}
+.card{background:#fff;border-radius:14px;box-shadow:0 1px 3px rgba(28,53,83,.12);overflow:hidden}
+.ai{display:flex;gap:12px;align-items:flex-start;padding:14px;border-bottom:1px solid #EEF1F5}
+.ai:last-child{border-bottom:0}
+.dot{flex:0 0 12px;height:12px;border-radius:50%;margin-top:5px}
+.ai p{margin:0;font-size:15px;line-height:1.35}
+.ai small{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.vazio{padding:14px;font-size:15px;color:var(--ok)}
+.rk{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.rr{display:grid;grid-template-columns:64px 1fr 48px;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.rr .t{height:22px;background:#EEF1F5;border-radius:6px;position:relative}
+.rr .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.rr .t .meta{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--n);opacity:.55}
+.rr b{text-align:right}
+.rr.sel{font-weight:700}
+.leg{font-size:12px;color:var(--mut);margin-top:8px}
+.btns{display:grid;gap:10px;margin-top:22px}
+.bt{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:14px;padding:16px;font-size:17px;font-weight:500;box-shadow:0 1px 3px rgba(28,53,83,.12);color:var(--n);text-decoration:none;min-height:60px}
+.bt small{display:block;font-size:13px;color:var(--mut);font-weight:400;margin-top:2px}
+.bt em{color:var(--r);font-style:normal;font-size:26px}
+.bt b{background:var(--bg);border-radius:99px;padding:2px 10px;font-size:15px;margin-right:8px}
+.ft{font-size:12px;color:var(--mut);text-align:center;margin:18px 0 0;line-height:1.5}
+.tit{font-size:22px;font-weight:700;margin:6px 0 10px}
+.busca{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--n);min-height:50px;margin-top:10px}
+.filt{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--n);min-height:48px;margin-top:10px}
+.grp{font-size:15px;font-weight:500;margin:18px 2px 8px;padding-left:10px;border-left:4px solid}
+.grp b{color:var(--mut);font-weight:400}
+a.k{text-decoration:none;color:var(--n)}
+.qt{font-size:14px;color:var(--mut);margin:12px 2px 8px}
+.pe{background:#fff;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(28,53,83,.12);margin-bottom:10px}
+.pe .nm{font-size:16px;font-weight:700;line-height:1.3}
+.pe .ob{font-size:14px;color:var(--mut);margin-top:2px}
+.pe .ln{font-size:15px;margin-top:8px;line-height:1.4}
+.pill{display:inline-block;font-size:13px;font-weight:500;padding:3px 10px;border-radius:99px;margin-top:8px}
+.alerta{color:var(--bad);font-weight:700}
+.fr{display:grid;grid-template-columns:64px 1fr 62px;gap:10px;align-items:center;padding:7px 0;font-size:15px}
+.fr .t{height:22px;background:#EEF1F5;border-radius:6px;position:relative;overflow:hidden}
+.fr .t i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.fr b{text-align:right;font-size:14px}
+.msg{background:#fff;border-radius:16px;padding:22px;margin-top:16px;font-size:16px;line-height:1.5;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.msg b{color:var(--v)}
+.carr{font-size:13px;color:var(--mut);text-align:center;padding:6px 0 0;min-height:22px}
+table.tb{width:100%;border-collapse:collapse;font-size:15px}
+.tb th{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);font-weight:500;text-align:right;padding:4px 2px 8px}
+.tb th:first-child,.tb td:first-child{text-align:left}
+.tb td{text-align:right;padding:7px 2px;border-top:1px solid #EEF1F5;font-variant-numeric:tabular-nums}
+.tb td:first-child{font-weight:500}
+.tb tr.tot td{border-top:2px solid var(--n);font-weight:700}
+.tbc{padding:10px 14px}
+.mv{display:grid;grid-template-columns:1fr 110px 30px;gap:8px;align-items:center;padding:6px 0;font-size:15px}
+.mv .t{height:10px;background:#E6EAF0;border-radius:99px;overflow:hidden}
+.mv .t i{display:block;height:100%;border-radius:99px;background:var(--n)}
+.mv b{text-align:right}
+.bt.ok{border-left:6px solid #2E9E62}
+.bt.c1{border-left:6px solid #D93A35}.bt.c2{border-left:6px solid #E0A100}.bt.c3{border-left:6px solid #1F5FAD}.bt.c4{border-left:6px solid #E8590C}
+.cat{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pe .lin{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.gc{background:#fff;border-radius:16px;overflow:hidden;margin-top:12px;box-shadow:0 1px 3px rgba(28,53,83,.12)}
+.gch{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;background:var(--n);color:#fff;border:0;padding:14px 16px;cursor:pointer;text-align:left}
+.gch b{font-size:21px}.gch b em{font-style:normal;font-size:16px;margin-left:6px;opacity:.85}.gch span{font-size:14px;opacity:.85}
+.gcl button{display:flex;justify-content:space-between;width:100%;font:inherit;font-size:16px;padding:12px 16px;border:0;border-bottom:1px solid #EEF1F5;background:#fff;color:var(--n);text-align:left}
+.gcl button.on{font-weight:700;background:#EEF1F5}.gcl button span{color:var(--mut);font-size:14px}
+.gbar{display:flex;height:7px}.gbar i{display:block}
+.gchips{display:flex;flex-wrap:wrap;gap:6px;padding:12px 14px 4px}
+.gchips span{font-size:13px;font-weight:500;border-radius:99px;padding:4px 10px}
+.gsec{padding:10px 14px 6px}
+.gst{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;display:flex;align-items:center;gap:6px;margin:6px 0 4px}
+.gst i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.gg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+.gr{display:grid;grid-template-columns:58px 1fr;font-size:14px;padding:5px 0;border-bottom:1px dotted #D5DBE3;min-width:0}
+.gr span:first-child{color:var(--mut);font-size:12px;align-self:center}
+.gr span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gr small{color:var(--blue);font-size:11px}
+@media (max-width:360px){.gg{column-gap:8px}.gr{grid-template-columns:44px 1fr;font-size:13px}.gr span:first-child{font-size:11px}.gsec{padding:10px 10px 6px}}
+.bt.c0{border-left:6px solid #1C3553}
+.mais{display:block;width:100%;font:inherit;font-size:16px;padding:14px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--n);margin-top:6px}
+[hidden]{display:none!important}
+.login{background:#fff;border-radius:16px;padding:20px;margin-top:16px;font-size:16px;line-height:1.5;box-shadow:0 1px 3px rgba(28,53,83,.12);display:grid;gap:12px;justify-items:center;text-align:center}
+.login small{color:#5E6E82;font-size:13px}.sair{text-align:center;margin:18px 0 8px;font-size:13px}.sair a{color:#5E6E82}
+</style>
+</head>
+<body>
+<div class="wrap">
+<img class="cab" alt="Mapa da Força, Diretoria de Operações" src="data:image/webp;base64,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">
+<div class="carr" id="carr">Carregando...</div>
+<div class="login" id="login" hidden><span id="lmsg">Para ver o painel, entre com o Gmail liberado pela DOP.</span><div id="gbtn"></div><small>Abriu pelo WhatsApp? Toque nos três pontos e escolha <b>Abrir no Chrome</b>. O login do Google não funciona dentro do WhatsApp.</small></div>
+<div class="g" id="app"></div>
+<div class="sair" id="sairbox" hidden><a href="#" id="sair">Sair desta conta</a></div>
+</div>
+<div class="fundo" id="fundo" hidden></div>
+<div class="folha" id="folha" hidden><div class="pu"></div><h3>Escolha o GBM</h3><div id="ops"></div></div>
+<script>
+var META = 75;
+var D = null, SEL = '', TELA = 'inicio', BUSCA = '', FSIT = '', LIM = 60;
+function cor(p){return p>=75?'#2E9E62':p>=60?'#E0A100':'#D93A35'}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function el(id){return document.getElementById(id)}
+
+var SITCOR={'Em serviço':['#E3F2EA','#1F7A4D'],'Afastado':['#FBE4E3','#B3261E'],'Na baixa':['#E2ECF8','#1F5FAD'],
+'À disposição':['#FFF1D6','#8A5A00'],'Com restrição':['#FFF1D6','#8A5A00'],'AG/reserva':['#EDE7F6','#5B3B8C']};
+function pill(s){var c=SITCOR[s]||['#EEF1F5','#5E6E82'];return '<span class="pill" style="background:'+c[0]+';color:'+c[1]+'">'+esc(s)+'</span>'}
+
+function gbms(){var o={};D.mil.forEach(function(m){if(m.obm&&m.efe)o[m.obm]=m.ogb});return Object.keys(o).sort(function(a,b){return o[a]-o[b]})}
+function doEsc(m){return !SEL||m.obm===SEL}
+function soma(lista){
+  var t={efe:0,pronto:0,afast:0,baixa:0,pend:0,venc:0,ferias:0,teto:0,disp:0,restr:0,ag:0};
+  lista.forEach(function(m){if(!m.efe)return;t.efe++;if(m.pronto)t.pronto++;if(m.afast)t.afast++;if(m.baixa)t.baixa++;
+    if(m.pend)t.pend++;if(m.sit==='À disposição')t.disp++;if(m.sit==='Com restrição')t.restr++;if(m.sit==='AG/reserva')t.ag++;if(!m.pronto&&m.volta!==null&&m.volta<0)t.venc++;if(m.ferias)t.ferias++;if(m.teto>t.teto)t.teto=m.teto});
+  return t}
+function porGbm(){var r={};gbms().forEach(function(g){r[g]=soma(D.mil.filter(function(m){return m.obm===g}))});return r}
+function ordena(a,b){return (a.ogb-b.ogb)||(a.ordem-b.ordem)}
+function curto(g){return g.replace(' GBM','')}
+
+/* ---------- seletor de GBM (botão + lista) ---------- */
+function abre(v){el('folha').hidden=!v;el('fundo').hidden=!v}
+el('fundo').onclick=function(){abre(false)};
+function seletor(){return '<button class="selb" type="button" onclick="listaGbm()"><div><small>Ver</small>'+esc(SEL||'Todos os GBMs')+'</div><em>▾</em></button>'}
+function listaGbm(){
+  var pg=porGbm(),t=soma(D.mil),c=el('ops');c.innerHTML='';
+  [''].concat(gbms()).forEach(function(k){
+    var v=k?pg[k]:t,p=pct(v.pronto,v.efe),b=document.createElement('button');
+    b.type='button';b.className='op'+(k===SEL?' on':'');
+    b.innerHTML=esc(k||'Todos os GBMs')+'<span style="color:'+cor(p)+'">'+p+'%</span>';
+    b.onclick=function(){SEL=k;ls('po_sel',k);abre(false);LIM=60;desenha();window.scrollTo(0,0)};
+    c.appendChild(b)});
+  abre(true)}
+
+/* ---------- telas ---------- */
+function telaInicio(){
+  var pg=porGbm(),v=SEL?(pg[SEL]||soma([])):soma(D.mil),p=pct(v.pronto,v.efe),h='';
+  h+='<div class="topo"><div class="ctx">Hoje, '+esc(D.hora.slice(0,5))+' · '+esc(SEL||'Todos os GBMs')+'</div></div>'+seletor();
+  h+='<div class="hero"><div class="l">Pode contar hoje</div><div class="big" style="color:'+cor(p)+'">'+p+'%</div>'+
+     '<div class="sub">'+v.pronto+' de '+v.efe+' militares em serviço</div><div class="bar"><i style="width:'+p+'%;background:'+cor(p)+'"></i></div>'+
+     '<div class="cmp">'+comparar(p)+'</div></div>';
+  h+='<div class="row3"><a class="k" href="#fora" onclick="FSIT=\'AFB\'"><b style="color:var(--bad)">'+v.afast+'</b><span>Afastados'+(v.baixa?'<br><em style="color:var(--blue);font-style:normal;font-weight:500">'+v.baixa+' na baixa</em>':'')+'</span></a>'+
+     '<a class="k" href="#fora" onclick="FSIT=\'Com restrição\'"><b style="color:var(--am)">'+v.restr+'</b><span>Com restrição</span></a>'+
+     '<a class="k" href="#fora" onclick="FSIT=\'À disposição\'"><b style="color:var(--am)">'+v.disp+'</b><span>À disposição</span></a></div>'+
+     (v.ag?'<div class="leg">Fora do serviço também: '+v.ag+' em AG/reserva.</div>':'');
+  var it=[],lst=SEL?[SEL]:Object.keys(pg);
+  (D.ped||[]).filter(function(x){return x.obm==='TODOS'||!SEL||x.obm===SEL}).forEach(function(x){
+    it.push(['#1C3553',(x.obm==='TODOS'?'Todos os GBMs':x.obm)+': '+x.pedido,'Pedido da DOP'+(x.data?' de '+x.data.slice(0,5):'')+(x.prazo?' · prazo '+x.prazo.slice(0,5):'')])});
+  h+='<h2>Precisa de ação</h2><div class="card">'+(it.length?it.map(function(x){return '<div class="ai"><span class="dot" style="background:'+x[0]+'"></span><p>'+esc(x[1])+'<small>'+esc(x[2])+'</small></p></div>'}).join(''):'<div class="vazio">Nenhum pedido da DOP em aberto.</div>')+'</div>';
+  var r=Object.keys(pg).map(function(k){return [k,pct(pg[k].pronto,pg[k].efe)]}).sort(function(a,b){return b[1]-a[1]});
+  h+='<h2>Prontidão por GBM</h2><div class="rk">'+r.map(function(x){
+     var c=(SEL&&x[0]!==SEL)?'#B8C2CF':cor(x[1]);
+     return '<div class="rr'+(x[0]===SEL?' sel':'')+'"><span>'+esc(x[0])+'</span><span class="t"><i style="width:'+x[1]+'%;background:'+c+'"></i><span class="meta" style="left:'+META+'%"></span></span><b>'+x[1]+'%</b></div>'}).join('')+'</div>';
+  h+='<div class="leg">Verde: 75% ou mais · Amarelo: 60 a 74% · Vermelho: abaixo de 60% · traço = meta da DOP ('+META+'%)</div>';
+  var esc_=D.mil.filter(function(m){return m.efe&&doEsc(m)});
+  var mot={},mx=1;esc_.forEach(function(m){if(!m.afast)return;var k=m.baixa?'Na baixa (interior)':(m.tipo||'Sem motivo informado');mot[k]=(mot[k]||0)+1});
+  var ml=Object.keys(mot).map(function(k){return [k,mot[k]]}).sort(function(a,b){return b[1]-a[1]});
+  ml.forEach(function(x){if(x[1]>mx)mx=x[1]});
+  h+='<h2>Por que estão afastados</h2><div class="card tbc">'+(ml.length?ml.map(function(x){
+     return '<div class="mv"><span>'+esc(x[0])+'</span><span class="t"><i style="width:'+Math.max(4,Math.round(x[1]/mx*100))+'%'+(x[0]==='Na baixa (interior)'?';background:#2563EB':'')+'"></i></span><b>'+x[1]+'</b></div>'}).join(''):'<div class="vazio" style="padding:4px 0">Ninguém afastado.</div>')+'</div>';
+  if(mot['Na baixa (interior)'])h+='<div class="leg">Na baixa (em azul) só existe no interior.</div>';
+  h+='<h2>Efetivo por posto e graduação</h2><div class="card tbc">'+tabela(['GBM','Of. Sup','Cap','Ten','ST/SGT','CB/SD'],lst,function(k){
+     var r=[0,0,0,0,0];D.mil.forEach(function(m){if(m.efe&&m.obm===k)r[grupoPosto(m.posto)]++});return r})+'</div>';
+  h+='<div class="leg">Of. Sup = major, tenente-coronel e coronel · Ten = 1º e 2º tenentes · ST/SGT = subtenentes e sargentos · CB/SD = cabos e soldados</div>';
+  h+='<h2>Funções operacionais</h2><div class="card tbc">'+tabela(['GBM','Grad.','Equipe','Cond. B','Cond. D'],lst,function(k){
+     var r=[0,0,0,0];D.mil.forEach(function(m){if(!m.efe||m.obm!==k)return;if(m.funcao==='Graduado')r[0]++;if(m.funcao==='Membro de equipe')r[1]++;if(m.cat==='B')r[2]++;if(m.cat==='D')r[3]++});return r})+'</div>';
+  h+='<div class="leg">Graduado e Equipe: como o GBM informou na missão de funções. Cond. B e Cond. D: quem dirige viatura, pela categoria da CNH.</div>';
+  var nsv=esc_.filter(function(m){return m.pronto}).length,nf=esc_.length-nsv;
+  var ns=esc_.filter(function(m){return m.pronto&&m.saiDias!==null&&m.saiDias>=0&&m.saiDias<=15}).length;
+  var nc=esc_.filter(function(m){return m.cat}).length,np=D.mil.filter(function(m){return m.pend&&doEsc(m)}).length;
+  h+='<div class="btns">'+
+     '<a class="bt c0" href="#gbm" onclick="GCARD=\'\'"><div>Efetivo por GBM<small>Escolha o GBM e veja os nomes por situação</small></div><span><b>'+gbms().length+'</b><em>›</em></span></a>'+
+     '<a class="bt ok" href="#servico"><div>Quem está em serviço<small>Lista de nomes, com busca e função</small></div><span><b>'+nsv+'</b><em>›</em></span></a>'+
+     '<a class="bt c1" href="#fora" onclick="FSIT=\'\'"><div>Quem está fora do serviço<small>Agrupado por motivo, com busca</small></div><span><b>'+nf+'</b><em>›</em></span></a>'+
+     '<a class="bt c2" href="#ferias"><div>Plano de férias e próximos afastamentos<small>Teto de 12,5% e quem sai em 15 dias</small></div><span><b>'+ns+'</b><em>›</em></span></a>'+
+     '<a class="bt c3" href="#condutores"><div>Condutores e categorias<small>Posto, nome e Cat. B ou D</small></div><span><b>'+nc+'</b><em>›</em></span></a>'+
+     '<a class="bt c4" href="#pendencias"><div>Pendências para corrigir no app<small>O que o GBM precisa acertar</small></div><span><b>'+np+'</b><em>›</em></span></a>'+'</div>';
+  h+=rodape();
+  return h}
+
+function grupoPosto(p){p=String(p||'').toUpperCase();
+  if(/SUB|SGT|\bST\b/.test(p))return 3;if(/\bCEL\b|MAJ/.test(p))return 0;if(/CAP/.test(p))return 1;if(/TEN|ASP/.test(p))return 2;return 4}
+function tabela(cab,gs,fn){
+  var tot=[],h='<table class="tb"><tr>'+cab.map(function(x){return '<th>'+x+'</th>'}).join('')+'</tr>';
+  gs.forEach(function(k){var r=fn(k);h+='<tr><td>'+esc(curto(k))+'</td>'+r.map(function(v,j){tot[j]=(tot[j]||0)+v;return '<td>'+v+'</td>'}).join('')+'</tr>'});
+  if(gs.length>1)h+='<tr class="tot"><td>Total</td>'+tot.map(function(v){return '<td>'+v+'</td>'}).join('')+'</tr>';
+  return h+'</table>'}
+function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+var FFUN='',FCAT='';
+function telaServico(){
+  var h=cabTela('Quem está em serviço');
+  var base=D.mil.filter(function(m){return m.efe&&m.pronto&&doEsc(m)}),fs={};
+  base.forEach(function(m){var f=m.funcao||'Sem função informada';fs[f]=(fs[f]||0)+1});
+  h+='<input class="busca" id="busca" type="search" placeholder="Buscar nome, matrícula ou função" value="'+esc(BUSCA)+'">';
+  h+='<select class="filt" id="ffun"><option value="">Todas as funções ('+base.length+')</option>'+
+     Object.keys(fs).sort(function(a,b){return fs[b]-fs[a]}).map(function(f){return '<option value="'+esc(f)+'"'+(f===FFUN?' selected':'')+'>'+esc(f)+' ('+fs[f]+')</option>'}).join('')+'</select>';
+  return h+'<div id="lista"></div>'+rodape()}
+function catPill(c){if(!c)return '';var k=c==='D'?['#FBE4E3','#B3261E']:c==='B'?['#E2ECF8','#1F5FAD']:['#EEF1F5','#5E6E82'];
+  return '<span class="cat" style="background:'+k[0]+';color:'+k[1]+'">'+(c==='B'||c==='D'?'Cat. '+c:esc(c))+'</span>'}
+function listaServico(){
+  var q=norm(BUSCA);
+  var l=D.mil.filter(function(m){return m.efe&&m.pronto&&doEsc(m)&&(!FFUN||(m.funcao||'Sem função informada')===FFUN)&&
+    (!q||norm(m.posto+' '+m.nome+' '+m.guerra+' '+m.mat+' '+m.funcao).indexOf(q)>=0)}).sort(ordena);
+  var h='<div class="qt">'+l.length+(l.length===1?' militar':' militares')+' em serviço</div>',ult='';
+  h+=l.slice(0,LIM).map(function(m){var cab='';
+    if(!SEL&&m.obm!==ult){ult=m.obm;cab='<div class="grp" style="border-color:#1F7A4D">'+esc(m.obm)+'</div>'}
+    return cab+'<div class="pe" style="border-left:5px solid #2E9E62"><div class="lin"><div><div class="nm">'+esc(m.posto)+' '+esc(m.guerra||m.nome)+'</div><div class="ob">'+(SEL?'':esc(m.obm)+' · ')+'Mat. '+esc(m.mat)+'</div></div>'+catPill(m.cat)+'</div>'+
+      '<div class="ln">'+esc(m.funcao||'Sem função informada')+(m.sit!=='Em serviço'?' · '+esc(m.sit):'')+'</div></div>'}).join('');
+  if(l.length>LIM)h+='<button class="mais" type="button" onclick="LIM+=60;listaServico()">Mostrar mais ('+(l.length-LIM)+')</button>';
+  el('lista').innerHTML=h}
+function telaCond(){
+  var h=cabTela('Condutores e categorias');
+  var base=D.mil.filter(function(m){return m.efe&&m.cat&&doEsc(m)}),cs={};
+  base.forEach(function(m){cs[m.cat]=(cs[m.cat]||0)+1});
+  h+='<input class="busca" id="busca" type="search" placeholder="Buscar nome ou matrícula" value="'+esc(BUSCA)+'">';
+  h+='<select class="filt" id="fcat"><option value="">Todas as categorias ('+base.length+')</option>'+
+     Object.keys(cs).sort().map(function(c){return '<option value="'+esc(c)+'"'+(c===FCAT?' selected':'')+'>'+(c==='B'||c==='D'?'Categoria '+c:esc(c))+' ('+cs[c]+')</option>'}).join('')+'</select>';
+  return h+'<div id="lista"></div>'+rodape()}
+function listaCond(){
+  var q=norm(BUSCA);
+  var l=D.mil.filter(function(m){return m.efe&&m.cat&&doEsc(m)&&(!FCAT||m.cat===FCAT)&&
+    (!q||norm(m.posto+' '+m.nome+' '+m.guerra+' '+m.mat).indexOf(q)>=0)}).sort(ordena);
+  var ns=l.filter(function(m){return m.pronto}).length;
+  var h='<div class="qt">'+l.length+(l.length===1?' condutor':' condutores')+' · '+ns+' em serviço hoje</div>',ult='';
+  h+=l.slice(0,LIM).map(function(m){var cab='',c=(SITCOR[m.sit]||['','#1C3553'])[1];
+    if(!SEL&&m.obm!==ult){ult=m.obm;cab='<div class="grp" style="border-color:#1C3553">'+esc(m.obm)+'</div>'}
+    return cab+'<div class="pe"><div class="lin"><div><div class="nm">'+esc(m.posto)+' '+esc(m.guerra||m.nome)+'</div><div class="ob">'+(SEL?'':esc(m.obm)+' · ')+'Mat. '+esc(m.mat)+(m.funcao?' · '+esc(m.funcao):'')+'</div></div>'+catPill(m.cat)+'</div>'+
+      '<div class="ln" style="color:'+c+';font-weight:500">'+esc(m.sit)+(m.pronto?'':(m.tipo?' · '+esc(m.tipo):'')+(m.ate?' · até '+esc(m.ate):''))+'</div></div>'}).join('');
+  if(!l.length)h+='<div class="card"><div class="vazio">Nenhum condutor encontrado.</div></div>';
+  if(l.length>LIM)h+='<button class="mais" type="button" onclick="LIM+=60;listaCond()">Mostrar mais ('+(l.length-LIM)+')</button>';
+  el('lista').innerHTML=h}
+
+function comparar(p){
+  var f=D.hist;if(!f||!f.gbm)return 'A comparação com a semana passada aparece depois da primeira foto de segunda-feira.';
+  var k=SEL||'TODOS OS GBMs',o=f.gbm[k];if(!o||!o.efe)return 'Sem foto anterior para '+esc(SEL||'todos os GBMs')+'.';
+  var d=p-pct(o.pronto,o.efe);
+  if(d===0)return 'Igual à foto de '+esc(f.data.slice(0,5))+'.';
+  return '<b style="color:'+(d>0?'#1F7A4D':'#B3261E')+'">'+(d>0?'▲ subiu ':'▼ caiu ')+Math.abs(d)+(Math.abs(d)===1?' ponto':' pontos')+'</b> desde '+esc(f.data.slice(0,5))+'.'}
+
+function cabTela(t){return '<div class="topo"><button class="volta" type="button" onclick="location.hash=\'inicio\'">‹ Início</button><div class="ctx">'+esc(SEL||'Todos os GBMs')+'</div></div><div class="tit">'+t+'</div>'+seletor()}
+
+function telaFora(){
+  var h=cabTela('Quem está fora do serviço');
+  var base=D.mil.filter(function(m){return m.efe&&!m.pronto&&doEsc(m)});
+  var sits={};base.forEach(function(m){sits[m.sit]=(sits[m.sit]||0)+1});
+  h+='<input class="busca" id="busca" type="search" placeholder="Buscar nome, matrícula ou tipo" value="'+esc(BUSCA)+'">';
+  h+='<select class="filt" id="fsit"><option value="">Todas as situações ('+base.length+')</option><option value="AFB"'+(FSIT==='AFB'?' selected':'')+'>'+(base.some(function(m){return m.baixa})?'Afastados e na baixa':'Afastados')+' ('+base.filter(function(m){return m.afast}).length+')</option>'+
+     Object.keys(sits).sort().map(function(s){return '<option value="'+esc(s)+'"'+(s===FSIT?' selected':'')+'>'+esc(s)+' ('+sits[s]+')</option>'}).join('')+'</select>';
+  h+='<div id="lista"></div>'+rodape();
+  return h}
+var ORDSIT=['Afastado','Na baixa','À disposição','Com restrição','AG/reserva'];
+function SITORD(m){var i=ORDSIT.indexOf(m.sit);return i<0?9:i}
+function motivo(m){return m.sit==='À disposição'?(m.orgao||m.tipo||'Sem órgão informado'):(m.tipo||m.orgao||'Sem motivo informado')}
+function listaFora(){
+  var q=BUSCA.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  var l=D.mil.filter(function(m){return m.efe&&!m.pronto&&doEsc(m)&&(!FSIT||(FSIT==='AFB'?m.afast:m.sit===FSIT))&&
+    (!q||(m.posto+' '+m.nome+' '+m.guerra+' '+m.mat+' '+m.tipo+' '+m.orgao).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').indexOf(q)>=0)}).sort(function(a,b){return (SITORD(a)-SITORD(b))||motivo(a).localeCompare(motivo(b))||ordena(a,b)});
+  var h='<div class="qt">'+l.length+(l.length===1?' militar':' militares')+'</div>',ult='',cont={};
+  l.forEach(function(m){var g=m.sit+' · '+motivo(m);cont[g]=(cont[g]||0)+1});
+  h+=l.slice(0,LIM).map(function(m){
+    var venc=m.volta!==null&&m.volta<0,g=m.sit+' · '+motivo(m),cab='',c=(SITCOR[m.sit]||['','#1C3553'])[1];
+    if(g!==ult){ult=g;cab='<div class="grp" style="border-color:'+c+'"><span style="color:'+c+'">'+esc(m.sit)+'</span> · '+esc(motivo(m))+' <b>('+cont[g]+')</b></div>'}
+    return cab+'<div class="pe" style="border-left:5px solid '+c+'"><div class="nm" style="color:'+c+'">'+esc(m.posto)+' '+esc(m.guerra||m.nome)+'</div><div class="ob">'+esc(m.obm)+' · Mat. '+esc(m.mat)+(m.funcao?' · '+esc(m.funcao):'')+'</div>'+
+      pill(m.sit)+
+      (m.tipo||m.orgao?'<div class="ln">'+esc(m.tipo)+(m.orgao?' · '+esc(m.orgao):'')+'</div>':'')+
+      '<div class="ln">Desde '+esc(m.desde||'-')+' · Até '+(m.ate?esc(m.ate):'sem data')+
+      (venc?' <span class="alerta">· retorno vencido</span>':(m.volta!==null&&m.volta<=7?' · volta em '+m.volta+(m.volta===1?' dia':' dias'):''))+'</div></div>'}).join('');
+  if(l.length>LIM)h+='<button class="mais" type="button" onclick="LIM+=60;listaFora()">Mostrar mais ('+(l.length-LIM)+')</button>';
+  el('lista').innerHTML=h}
+
+function telaFerias(){
+  var h=cabTela('Plano de férias e próximos afastamentos'),pg=porGbm();
+  h+='<h2>Em férias agora x teto (12,5%)</h2><div class="rk">'+Object.keys(pg).map(function(k){
+    var d=pg[k],w=d.teto?Math.min(100,Math.round(d.ferias/d.teto*100)):0,c=d.ferias>d.teto?'#D93A35':d.ferias===d.teto?'#E0A100':'#2E9E62';
+    if(SEL&&k!==SEL)c='#B8C2CF';
+    return '<div class="fr'+(k===SEL?' sel':'')+'"><span>'+esc(k)+'</span><span class="t"><i style="width:'+w+'%;background:'+c+'"></i></span><b>'+d.ferias+' de '+d.teto+'</b></div>'}).join('')+'</div>';
+  h+='<div class="leg">Barra cheia = teto atingido · Vermelho: acima do teto · Amarelo: no limite</div>';
+  var l=D.mil.filter(function(m){return m.efe&&m.pronto&&m.saiDias!==null&&m.saiDias>=0&&m.saiDias<=15&&doEsc(m)})
+    .sort(function(a,b){return (a.saiDias-b.saiDias)||ordena(a,b)});
+  h+='<h2>Saem nos próximos 15 dias ('+l.length+')</h2>';
+  h+=l.length?l.map(function(m){
+    return '<div class="pe"><div class="nm">'+esc(m.posto)+' '+esc(m.guerra||m.nome)+'</div><div class="ob">'+esc(m.obm)+' · Mat. '+esc(m.mat)+'</div>'+
+      '<div class="ln"><b>'+esc(m.saiTxt||('em '+m.saiDias+' dias'))+'</b> · '+esc(m.vaiPara||'afastamento')+'</div>'+
+      (m.vaiAte?'<div class="ln">Até '+esc(m.vaiAte)+(m.apres?' · apresenta-se em '+esc(m.apres):'')+'</div>':'')+'</div>'}).join('')
+    :'<div class="card"><div class="vazio">Ninguém com saída marcada nos próximos 15 dias.</div></div>';
+  h+=rodape();
+  return h}
+
+function telaPend(){
+  var h=cabTela('Pendências para corrigir no app');
+  var l=D.mil.filter(function(m){return m.pend&&doEsc(m)}).sort(ordena);
+  h+='<div class="qt">'+l.length+(l.length===1?' pendência':' pendências')+' · o GBM corrige no app Mapa da Força</div>';
+  h+=l.length?l.slice(0,LIM).map(function(m){
+    return '<div class="pe"><div class="nm">'+esc(m.posto)+' '+esc(m.guerra||m.nome)+'</div><div class="ob">'+esc(m.obm)+' · Mat. '+esc(m.mat)+'</div>'+
+      pill(m.sit)+'<div class="ln" style="color:var(--am);font-weight:500">'+esc(m.pend)+'</div></div>'}).join('')
+    :'<div class="card"><div class="vazio">Nenhuma pendência. Tudo certo no app.</div></div>';
+  if(l.length>LIM)h+='<button class="mais" type="button" onclick="LIM+=60;desenha()">Mostrar mais ('+(l.length-LIM)+')</button>';
+  h+=rodape();
+  return h}
+
+
+/* ---------- Efetivo por GBM: um cartão, troca o GBM no cabeçalho ---------- */
+var GCARD='',GLIST=false;
+var GGRUPOS=[['Em serviço','#2E9E62','#E3F4EA','#1F7A49'],['Afastado','#B9772A','#F8EBD9','#8A5617'],['À disposição','#3B6FB0','#E2EBF7','#2C5A94'],['Com restrição','#8E4BB8','#F0E4F7','#6E3594'],['AG/reserva','#7A8596','#EEF1F5','#5E6E82']];
+function gGrupo(m){if(m.sit==='Afastado'||m.sit==='Na baixa'||m.baixa)return 1;if(m.sit==='À disposição')return 2;if(m.sit==='Com restrição')return 3;if(m.sit==='AG/reserva')return 4;if(m.sit==='Em serviço'||m.pronto)return 0;return 1}
+function telaGbm(){
+  var gs=gbms();if(!GCARD||gs.indexOf(GCARD)<0)GCARD=(SEL&&gs.indexOf(SEL)>=0)?SEL:gs[0];
+  var h='<div class="topo"><button class="volta" type="button" onclick="location.hash=\'inicio\'">‹ Início</button><div class="ctx">Efetivo por GBM</div></div><div class="tit">Efetivo por GBM</div>';
+  var l=D.mil.filter(function(m){return m.efe&&m.obm===GCARD}).sort(function(a,b){return a.ordem-b.ordem});
+  var g=[[],[],[],[],[]];l.forEach(function(m){g[gGrupo(m)].push(m)});
+  var tot=l.length||1;
+  h+='<div class="gc"><button class="gch" type="button" id="gch"><b>'+esc(GCARD)+'<em>▾</em></b><span>'+l.length+' militares</span></button>';
+  h+='<div class="gcl" id="gcl"'+(GLIST?'':' hidden')+'>'+gs.map(function(k){var n=D.mil.filter(function(m){return m.efe&&m.obm===k}).length;
+     return '<button type="button" data-g="'+esc(k)+'"'+(k===GCARD?' class="on"':'')+'>'+esc(k)+'<span>'+n+' militares</span></button>'}).join('')+'</div>';
+  h+='<div class="gbar">'+GGRUPOS.map(function(x,i){return g[i].length?'<i style="background:'+x[1]+';width:'+(g[i].length/tot*100)+'%"></i>':''}).join('')+'</div>';
+  h+='<div class="gchips">'+GGRUPOS.map(function(x,i){return (i<4||g[i].length)?'<span style="background:'+x[2]+';color:'+x[3]+'">'+x[0]+' '+g[i].length+'</span>':''}).join('')+'</div>';
+  GGRUPOS.forEach(function(x,i){if(!g[i].length)return;
+    var rs=g[i].map(function(m){return '<div class="gr"><span>'+esc(m.posto)+'</span><span>'+esc(m.guerra||m.nome)+(m.baixa||m.sit==='Na baixa'?' <small>(baixa)</small>':'')+'</span></div>'});
+    var md=Math.ceil(rs.length/2);
+    h+='<div class="gsec"><div class="gst" style="color:'+x[1]+'"><i style="background:'+x[1]+'"></i>'+x[0]+' · '+g[i].length+'</div><div class="gg"><div>'+rs.slice(0,md).join('')+'</div><div>'+rs.slice(md).join('')+'</div></div></div>'});
+  h+='<div class="leg" style="padding:0 14px 14px">Toque no nome do GBM para trocar. Ordem por posto.</div></div>';
+  return h+rodape()}
+function ligaGbm(){
+  el('gch').onclick=function(){GLIST=!GLIST;el('gcl').hidden=!GLIST};
+  el('gcl').onclick=function(e){var b=e.target.closest('button');if(!b)return;GCARD=b.getAttribute('data-g');GLIST=false;desenha();window.scrollTo(0,0)}}
+function rodape(){return '<div class="ft">Atualizado em '+esc(D.hora)+' · atualiza sozinho a cada 5 minutos<br>Dados: app Mapa da Força · '+esc(D.email)+'</div>'}
+
+function desenha(){
+  if(!D)return;
+  var a=el('app');
+  if(!D.ok){a.innerHTML='<div class="msg"><b>Acesso não liberado.</b><br><br>Você entrou com <b>'+esc(D.email||'(e-mail não identificado)')+'</b>.<br><br>Peça à DOP para liberar este e-mail no Painel do Mapa da Força.'+(D.email?'':'<br><br>Se o e-mail não apareceu, entre na sua Conta do Google e abra o link de novo.')+'</div>';return}
+  if(SEL&&gbms().indexOf(SEL)<0)SEL='';
+  if(TELA==='fora'){a.innerHTML=telaFora();listaFora();
+    el('busca').oninput=function(){BUSCA=this.value;LIM=60;listaFora()};
+    el('fsit').onchange=function(){FSIT=this.value;LIM=60;listaFora()};}
+  else if(TELA==='servico'){a.innerHTML=telaServico();listaServico();
+    el('busca').oninput=function(){BUSCA=this.value;LIM=60;listaServico()};
+    el('ffun').onchange=function(){FFUN=this.value;LIM=60;listaServico()};}
+  else if(TELA==='condutores'){a.innerHTML=telaCond();listaCond();
+    el('busca').oninput=function(){BUSCA=this.value;LIM=60;listaCond()};
+    el('fcat').onchange=function(){FCAT=this.value;LIM=60;listaCond()};}
+  else if(TELA==='gbm'){a.innerHTML=telaGbm();ligaGbm()}
+  else if(TELA==='ferias')a.innerHTML=telaFerias();
+  else if(TELA==='pendencias')a.innerHTML=telaPend();
+  else a.innerHTML=telaInicio();
+}
+
+/* ---------- dados: mostra o último guardado na hora, depois troca pelo novo ---------- */
+var ULT=0;
+function recebe(r){
+  el('carr').textContent='';ULT=Date.now();
+  var mudou=!D||JSON.stringify(D.mil)!==JSON.stringify(r.mil)||D.ok!==r.ok;
+  D=r;if(r.ok)ls('po_dados',JSON.stringify(r));
+  if(mudou||['fora','servico','condutores'].indexOf(TELA)<0)desenha();
+  else{var f=document.querySelector('.ft');if(f)f.outerHTML=rodape()}}
+function falha(e){
+  el('carr').textContent=D?'Sem conexão agora. Mostrando os últimos números.':'';
+  if(!D)el('app').innerHTML='<div class="msg"><b>Não consegui carregar.</b><br><br>Verifique a internet e puxe a tela para atualizar.<br><br><small>'+esc(e&&e.message||e)+'</small></div>'}
+function carrega(){
+  if(D)el('carr').textContent='Atualizando...';
+  buscaGH();}
+
+/* ---------- login Google + dados (página do GitHub) ---------- */
+var LINK_DADOS="https://script.google.com/macros/s/AKfycbxAY2qlUh-GattJSfRcVHbm7MLcDOGYEtmNwAuqvsEww4ujykLs_Ku4wCcBbaSxfHDS/exec";   // link /exec da implantação NOVA (Executar como Eu, Qualquer pessoa)
+var CLIENT_ID="82506745618-nm6333a61jkugrb7hhltum50o6nsipp5.apps.googleusercontent.com";    // ID do cliente do Google Cloud
+var TOKEN=null,GIS_OK=false;try{TOKEN=sessionStorage.getItem('po_tk')}catch(e){}
+function guardaTk(t){TOKEN=t;try{t?sessionStorage.setItem('po_tk',t):sessionStorage.removeItem('po_tk')}catch(e){}}
+function tkValido(t){try{var p=JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));return p.exp*1000>Date.now()+60000}catch(e){return false}}
+function quandoGIS(cb){if(window.google&&google.accounts&&google.accounts.id){cb();return}setTimeout(function(){quandoGIS(cb)},200)}
+function iniciaGIS(){if(GIS_OK)return;GIS_OK=true;
+  google.accounts.id.initialize({client_id:CLIENT_ID,auto_select:true,cancel_on_tap_outside:false,
+    callback:function(r){guardaTk(r.credential);el('login').hidden=true;buscaGH()}});
+  google.accounts.id.renderButton(el('gbtn'),{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',locale:'pt-BR',width:260});
+  google.accounts.id.prompt();}
+function mostraLogin(msg){el('carr').textContent='';el('sairbox').hidden=true;
+  el('lmsg').textContent=msg||'Para ver o painel, entre com o Gmail liberado pela DOP.';el('login').hidden=false;quandoGIS(iniciaGIS)}
+function buscaGH(){
+  if(!TOKEN||!tkValido(TOKEN)){guardaTk(null);mostraLogin(D?'Entre de novo com o Google para atualizar os números.':'');return}
+  if(D)el('carr').textContent='Atualizando...';else el('carr').textContent='Carregando...';
+  fetch(LINK_DADOS,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:TOKEN})})
+  .then(function(r){return r.json()}).then(function(r){
+    if(r.erro==='login'){guardaTk(null);mostraLogin('Entre de novo com o Google.');return}
+    if(r.erro){falha(r.msg||r.erro);return}
+    el('login').hidden=true;el('sairbox').hidden=false;
+    if(!r.ok){ls('po_dados','');recebe(r);mostraLogin('Se quiser, entre com outro Gmail:');el('sairbox').hidden=false;return}
+    recebe(r);
+  }).catch(falha)}
+document.addEventListener('click',function(e){if(e.target&&e.target.id==='sair'){e.preventDefault();
+  guardaTk(null);ls('po_dados','');try{google.accounts.id.disableAutoSelect()}catch(x){}location.hash='';location.reload()}});
+function rota(){TELA=(location.hash||'#inicio').slice(1)||'inicio';LIM=60;BUSCA='';desenha();window.scrollTo(0,0)}
+window.addEventListener('hashchange',rota);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-ULT>5*60*1000)carrega()});
+setInterval(function(){if(!document.hidden)carrega()},5*60*1000);
+(function(){
+  SEL=ls('po_sel')||'';
+  TELA=(location.hash||'#inicio').slice(1)||'inicio';
+  var c=ls('po_dados');if(c){try{D=JSON.parse(c);el('carr').textContent='Atualizando...';desenha()}catch(e){}}
+  carrega();
+})();
+</script>
+
+</body>
+</html>
