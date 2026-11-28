@@ -97,7 +97,7 @@ table{font-size:14px}td{padding:13px 14px}th{padding:11px 14px}
 .dm3{font-size:12.5px;color:var(--tinta2);margin-top:3px}.dm3::before{content:"Tarefa: ";opacity:.75}
 .l3{font-size:12.5px;color:var(--tinta2);margin-top:5px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .item{padding:13px 14px}.item .l2{font-size:15px;line-height:1.4;margin-top:6px}
-.sel2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-start;width:100%}.sel2 #btQuadro{order:-1}.sel2 #stf{order:9}
+.sel2{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-start}.sel2 #stf{width:138px}.sel2 #btQuadro{order:-1}.sel2 #stf{order:9}
 .stp{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.02em;border-radius:999px;padding:2px 9px;margin:2px 4px 0 0;white-space:nowrap}
 .stp.af,.seg .on.af{background:var(--cin-bg);color:var(--tinta2)}.stp.fz,.seg .on.fz{background:var(--azul-bg);color:var(--marinho2)}.stp.ag,.seg .on.ag{background:var(--ama-bg);color:var(--ama)}.stp.ft,.seg .on.ft{background:var(--verde-bg);color:var(--verde)}.stp.vl,.seg .on.vl{background:var(--verde);color:#fff}.stp.cn{background:var(--cin-bg);color:var(--tinta2);text-decoration:line-through}
 .seg{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
@@ -164,7 +164,7 @@ th.cnum{min-width:150px}
  .novo{margin-left:0;padding:7px 13px;font-size:16px}.novo span{display:none}.linhacx{flex-wrap:nowrap}.linhacx .cxs{flex:1;width:auto}
  .btq{padding:8px 12px;font-size:14px}
  .quadro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:8px;-webkit-overflow-scrolling:touch}.qcol{flex:0 0 86%;scroll-snap-align:center}
- .sel2{order:5;width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr}.sel2 #ord{grid-column:1/-1}.sel2 #btQuadro,.sel2 #stf{order:0}
+ .sel2{order:5;width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr}.sel2 #ord{grid-column:1/-1}.sel2 #btQuadro,.sel2 #stf{order:0}.sel2 #stf{width:auto}
  .ordsel{width:100%;font-size:14px;padding:8px 12px}
  .topo .eu{display:none}
  .topo::before{width:300px;height:300px;left:-195px;top:-240px}
@@ -212,8 +212,9 @@ th.cnum{min-width:150px}
         <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
         <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <button class="btq" id="btQuadro" type="button"></button>
-        <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
+        <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo</option><option value="novas">Ordem: mais recente</option><option value="antigas">Ordem: mais antiga</option></select>
         </div>
+        <div class="chips" id="chipsX" role="group" aria-label="Avisos"></div>
       </div>
       <div class="nums">
         <button class="n a" type="button" data-f="aberto" data-ic="📋"><b id="nAb">0</b><span>Em aberto</span></button>
@@ -406,7 +407,7 @@ function receber(r){
   if (primeira) carregaVisto();
   // todos começam no Kanban; o painel do chefe fica no botão Chefe
   //  // chefe começa no painel dele; quem preenche começa na lista
-  $('eu').hidden = false; $('eu').textContent = D.eu.nome + (ehChefeAlgum() ? ' · chefe' : '');
+  $('eu').hidden = false; $('eu').textContent = D.eu.nome + (D.eu.funcao ? ' · ' + D.eu.funcao : ehChefeAlgum() ? ' · chefe' : '');
   $('btChefe').hidden = !ehChefeAlgum();
   $('rodape').hidden = false; $('hora').textContent = D.lido; $('quemRod').textContent = 'Você entrou como ' + D.eu.nome + '. ';
   desenhar();
@@ -426,7 +427,10 @@ function desenhaLista(){
   $('cxs').innerHTML = D.caixas.map(function(c){ return '<button class="cx" type="button" data-cx="' + esc(c.nome) + '" aria-pressed="' + (st.cx === c.nome) + '">' + esc(c.nome === 'DOP Matriz' && innerWidth < 900 ? 'Matriz' : c.nome) + '</button>'; }).join('');
   var nNA = D.itens.filter(function(it){ return (!st.cx || it.cx === st.cx) && naoAberta(it); }).length;
   var fs = (st.f === 'pessoa' ? [['pessoa', '👤 ' + st.quem]] : []).concat(FILTROS).filter(function(f){ return (f[0] !== 'novas' || nNovas) && (f[0] !== 'naoabertas' || nNA || st.f === 'naoabertas'); });
-  $('chips').innerHTML = fs.filter(function(f){ return f[0] !== 'vencidas' && f[0] !== 'chefe'; }).map(function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; }).join('');
+  var chipH = function(f){ return '<button class="chip' + (f[0] === 'novas' ? ' novas' : '') + '" type="button" data-f="' + f[0] + '" aria-pressed="' + (st.f === f[0]) + '">' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + '</button>'; };
+  var VAR = { pessoa: 1, novas: 1, naoabertas: 1 }, fsv = fs.filter(function(f){ return f[0] !== 'vencidas' && f[0] !== 'chefe'; });
+  $('chips').innerHTML = fsv.filter(function(f){ return !VAR[f[0]]; }).map(chipH).join('');
+  $('chipsX').innerHTML = fsv.filter(function(f){ return VAR[f[0]]; }).map(chipH).join('');
   $('ver').innerHTML = fs.map(function(f){ return '<option value="' + f[0] + '"' + (st.f === f[0] ? ' selected' : '') + '>Ver: ' + f[1] + (f[0] === 'novas' ? ' (' + nNovas + ')' : f[0] === 'naoabertas' ? ' (' + nNA + ')' : '') + ' ▾</option>'; }).join('');
   // números da caixa (ou de todas, em Minhas tarefas)
   var ab = D.itens.filter(function(it){ return aberto(it) && (st.f !== 'pessoa' || ehDe(it, st.quem)) && (!st.cx || it.cx === st.cx) && (!st.tp || it.tipo === st.tp) && (st.f !== 'minhas' && st.f !== 'falta' || sou(it)) && (st.f !== 'falta' || !it.evid); });
