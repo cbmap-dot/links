@@ -79,6 +79,17 @@ tr.sel td{background:rgba(43,76,117,.10)!important}
 .numdoc{color:var(--marinho2);font-weight:700}
 a.numdoc{text-decoration:underline}
 .cards{display:none}
+.modo{display:inline-flex;border:1px solid var(--linha);border-radius:999px;overflow:hidden;background:var(--papel)}
+.modo button{border:0;background:transparent;color:var(--tinta2);padding:6px 13px;font-size:13px;font-weight:500}.modo button[aria-pressed=true]{background:var(--marinho);color:#fff;font-weight:700}
+.lista:has(.quadro){background:transparent;border:0;overflow:visible}
+.corpo{grid-template-columns:minmax(0,1fr)!important}
+.ficha{position:fixed!important;top:0!important;right:0;bottom:0;width:min(580px,100vw);max-height:none!important;border-radius:0!important;border:0!important;border-left:1px solid var(--linha)!important;z-index:30;box-shadow:-14px 0 44px rgba(15,30,55,.25);padding:20px 24px 28px;gap:10px}
+body.ficha-aberta::before{content:"";position:fixed;inset:0;background:rgba(15,30,55,.32);z-index:29}
+.fT{margin:4px 0 0;font-size:20px;line-height:1.3;font-weight:700;overflow-wrap:anywhere;text-wrap:balance}
+.fM{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}
+.fR{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 2px;font-size:14.5px}.fR dt{color:var(--tinta2);font-size:12.5px;padding-top:2px}.fR dd{margin:0;overflow-wrap:anywhere}
+.ficha #fForm{display:flex;flex-direction:column;gap:10px}.edt{border:1px solid var(--linha);border-radius:10px;padding:0 12px;background:var(--fundo)}.edt>summary{cursor:pointer;padding:11px 0;font-weight:700;font-size:13.5px;color:var(--marinho2)}.edt[open]{padding-bottom:12px}.edt[open]>summary{border-bottom:1px solid var(--linha);margin-bottom:8px}
+.edt>*:not(summary){margin-top:8px}details.desp>summary{font-weight:700;font-size:14px;cursor:pointer}
 table{font-size:14px}td{padding:13px 14px}th{padding:11px 14px}
 .dm1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;font-size:13px}.ent{color:var(--tinta2);font-size:12px;font-weight:400}
 .dm2{font-size:15px;line-height:1.4;margin-top:3px;color:var(--tinta)}tr.na .dm2,.item.na .l2{font-weight:700}
@@ -149,7 +160,9 @@ th.cnum{min-width:150px}
  .chips{display:none}.ver{display:block;flex:1;min-width:0;border:1px solid var(--marinho);background:var(--papel);color:var(--marinho);font-weight:700;padding:8px 12px;border-radius:999px;font-size:14px;font-family:var(--f)}
  .cxs{display:grid;grid-template-columns:repeat(4,1fr);width:100%}.cx{padding:7px 2px;font-size:13px}
  .nums{grid-template-columns:repeat(2,1fr);gap:8px}.n{padding:10px 12px}.n b{font-size:26px}.n span{font-size:10.5px}.n::after{font-size:30px}
- .novo{margin-left:0}.btq{display:none}
+ .novo{margin-left:0}
+ .sel2 .modo{grid-column:1/-1}.modo button{flex:1;padding:8px 12px;font-size:14px}
+ .quadro{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:8px;-webkit-overflow-scrolling:touch}.qcol{flex:0 0 86%;scroll-snap-align:center}
  .sel2{order:5;width:100%;margin-left:0;display:grid;grid-template-columns:1fr 1fr}.sel2 #ord{grid-column:1/-1}
  .ordsel{width:100%;font-size:14px;padding:8px 12px}
  .topo .eu{display:none}
@@ -197,7 +210,7 @@ th.cnum{min-width:150px}
         <div class="sel2">
         <select class="ordsel" id="tp" aria-label="Tipo"><option value="">Tipo: todos</option><option value="Of.">Só ofícios</option><option value="Proc.">Só processos</option><option value="Ordem">Só ordens</option></select>
         <select class="ordsel" id="stf" aria-label="Status"><option value="">Status: todos</option><option value="af">A fazer</option><option value="fz">Fazendo</option><option value="ag">Aguardando providência</option><option value="ft">Feito</option><option value="vl">Validado (chefe)</option></select>
-        <button class="btq" id="btQuadro" type="button" aria-pressed="false">▦ Quadro</button>
+        <div class="modo" id="btQuadro" role="group" aria-label="Modo de ver"><button type="button" data-modo="k">▦ Kanban</button><button type="button" data-modo="l">☰ Lista</button></div>
         <select class="ordsel" id="ord" aria-label="Ordenar"><option value="prazo">Ordem: prazo (urgente primeiro)</option><option value="novas">Ordem: entrada mais recente</option><option value="antigas">Ordem: entrada mais antiga</option></select>
         </div>
         <button class="novo" id="btNovo" type="button">+ Nova</button>
@@ -235,13 +248,13 @@ th.cnum{min-width:150px}
 var LINK_DADOS = "https://script.google.com/macros/s/AKfycbw8ONQZ0wQgYbMjITlOrxxRV10nKPJ6-nCjQGeu2lejJ0fB9SCp2cpKOLfNOHrM9GPd/exec";
 var CLIENT_ID = "82506745618-nm6333a61jkugrb7hhltum50o6nsipp5.apps.googleusercontent.com";
 var D = null, TK = null, GIS = false;
-var st = { stf: '', quadro: false, tp: '', quem: '', ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'militar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
+var st = { stf: '', quadro: true, tp: '', quem: '', ord: 'prazo', cx: 'DOP Matriz', f: 'aberto', fch: 'militar', tela: 'lista', sel: null, novo: false, sujo: false, ocupado: false };
 var VISTO = {};
 function $(i){ return document.getElementById(i); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 try { TK = localStorage.getItem('sd_tk') || sessionStorage.getItem('sd_tk'); } catch (e) {}
-try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; if (_s.quadro) st.quadro = true; } } catch (e) {}
-function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp, quadro: st.quadro })); } catch (e) {} }
+try { var _s = localStorage.getItem('sd_estado'); if (_s) { _s = JSON.parse(_s); if (_s.cx !== undefined) st.cx = _s.cx; if (_s.f && _s.f !== 'pessoa') st.f = _s.f; if (_s.ord) st.ord = _s.ord; if (_s.tp) st.tp = _s.tp; if (_s.modo === 'l') st.quadro = false; } } catch (e) {}
+function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify({ cx: st.cx, f: st.f, ord: st.ord, tp: st.tp, modo: st.quadro ? 'k' : 'l' })); } catch (e) {} }
 
 /* ---------- login ---------- */
 function setTk(t){ TK = t; try { if (t) localStorage.setItem('sd_tk', t); else { localStorage.removeItem('sd_tk'); sessionStorage.removeItem('sd_tk'); } } catch (e) {} }
@@ -368,7 +381,7 @@ function itensDaTela(){
   var l = base.filter(function(it){
     if (st.cx && it.cx !== st.cx) return false;
     if (st.tp && it.tipo !== st.tp) return false;
-    if (st.stf && !(st.quadro && innerWidth > 900) && stt(it) !== st.stf) return false;
+    if (st.stf && !st.quadro && stt(it) !== st.stf) return false;
     if (st.f === 'pessoa') return ehDe(it, st.quem);
     if (st.f === 'minhas') return sou(it);
     if (st.f === 'falta') return sou(it) && !it.evid;
@@ -391,7 +404,8 @@ function todasCaixas(){ return st.f === 'pessoa' || st.f === 'minhas' || st.f ==
 function receber(r){
   var primeira = !D; D = r;
   if (primeira) carregaVisto();
-  if (primeira && ehChefeAlgum() && !st.sel) st.tela = 'chefe';  // chefe começa no painel dele; quem preenche começa na lista
+  // todos começam no Kanban; o painel do chefe fica no botão Chefe
+  //  // chefe começa no painel dele; quem preenche começa na lista
   $('eu').hidden = false; $('eu').textContent = D.eu.nome + (ehChefeAlgum() ? ' · chefe' : '');
   $('btChefe').hidden = !ehChefeAlgum();
   $('rodape').hidden = false; $('hora').textContent = D.lido; $('quemRod').textContent = 'Você entrou como ' + D.eu.nome + '. ';
@@ -420,7 +434,7 @@ function desenhaLista(){
   $('nVe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n < 0 && !filhosAbertos(it).length; }).length;
   $('nPe').textContent = ab.filter(function(it){ var n = dias(it); return n !== null && n >= 0 && n <= 3; }).length;
   $('nCh').textContent = ab.filter(aguardaResp).length;
-  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; $('btQuadro').setAttribute('aria-pressed', st.quadro);
+  $('ord').value = st.ord; $('tp').value = st.tp; $('stf').value = st.stf; Array.prototype.forEach.call($('btQuadro').children, function(b){ b.setAttribute('aria-pressed', (b.getAttribute('data-modo') === 'k') === st.quadro); }); $('stf').hidden = st.quadro;
   var l = itensDaTela();
   if (!l.length) { $('lista').innerHTML = '<p class="vazio" style="border:0;margin:0">' + (st.f === 'pessoa' ? 'Nenhuma tarefa em aberto para ' + esc(st.quem) + '.' : st.f === 'falta' ? 'Nada pendente com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '. 👍' : st.f === 'minhas' ? 'Nenhuma tarefa com o seu nome' + (st.cx ? ' na ' + esc(st.cx) : '') + '.' : 'Nada aqui.') + '</p>'; return; }
   var mostraCx = !st.cx;
@@ -431,9 +445,9 @@ function desenhaLista(){
   var tab = '<div class="tabela"><table><thead><tr><th style="width:190px">Status</th><th>Demanda</th><th style="width:140px">Responsável</th><th style="width:130px">Prazo</th></tr></thead><tbody>' +
     linhas.map(function(x){ var it = x.it; return '<tr data-id="' + esc(it.id) + '"' + ' class="' + (st.sel === it.id ? 'sel ' : '') + (naoAberta(it) ? 'na ' : '') + (it.fechada ? 'fech' : '') + '"' + '><td>' + stPill(it) + '</td><td><div class="dm1">' + numHtml(it) + (entradaTxt(it) ? '<span class="ent">entrou ' + entradaTxt(it) + '</span>' : '') + '</div><div class="dm2">' + esc(it.assunto || '—') + '</div>' + (it.tarefa ? '<div class="dm3">' + esc(it.tarefa) + '</div>' : '') + (x.tags ? '<div style="margin-top:4px">' + x.tags + '</div>' : '') + '</td><td>' + esc(it.resp || '—') + '</td><td><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div class="ent" style="margin:4px 0 0 4px">' + (it.fechada ? 'fechada ' + dm(it.fechado) : (prazoEf(it) ? dm(prazoEf(it)) : '')) + '</div></td></tr>'; }).join('') + '</tbody></table></div>';
   var cards = '<div class="cards">' + linhas.map(function(x){ var it = x.it; return '<div class="item' + (naoAberta(it) ? ' na' : '') + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><div class="l1">' + stPill(it) + '<span class="numdoc">' + esc(it.num || '—') + '</span></div><div class="l2">' + esc(it.assunto || it.tarefa) + '</div><div class="l3"><b>' + esc(it.resp || 'sem responsável') + '</b><span class="sit ' + x.s.c + '">' + x.s.t + '</span></div>' + (x.tags ? '<div style="margin-top:4px">' + x.tags + '</div>' : '') + '</div>'; }).join('') + '</div>';
-  if (st.quadro && innerWidth > 900) {
+  if (st.quadro) {
     $('lista').innerHTML = '<div class="quadro">' + STO.map(function(k){ var lk = linhas.filter(function(x){ return stt(x.it) === k; });
-      return '<section class="qcol"><h4><span class="stp ' + k + '">' + STN[k] + '</span><b>' + lk.length + '</b></h4>' + lk.map(function(x){ var it = x.it; return '<div class="item' + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div style="font-weight:700;margin-top:4px">' + esc(it.num || '—') + '</div><div>' + esc(it.assunto || it.tarefa) + '</div><small style="color:var(--tinta2)">' + esc(it.resp || 'sem responsável') + (mostraCx ? ' · ' + esc(it.cx) : '') + '</small></div>'; }).join('') + '</section>'; }).join('') + '</div>';
+      return '<section class="qcol"><h4><span class="stp ' + k + '">' + STN[k] + '</span><b>' + lk.length + '</b></h4>' + lk.map(function(x){ var it = x.it; return '<div class="item' + (it.fechada ? ' fech' : '') + '" data-id="' + esc(it.id) + '"><span class="sit ' + x.s.c + '">' + x.s.t + '</span><div style="font-weight:700;margin-top:4px">' + esc(it.num || '—') + '</div><div>' + esc(it.assunto || it.tarefa) + '</div><small style="color:var(--tinta2)">' + esc(it.resp || 'sem responsável') + (mostraCx ? ' · ' + esc(it.cx) : '') + '</small>' + (x.tags ? '<div style="margin-top:4px">' + x.tags + '</div>' : '') + '</div>'; }).join('') + '</section>'; }).join('') + '</div>';
     return;
   }
   $('lista').innerHTML = tab + cards;
@@ -487,14 +501,19 @@ function desenhaFicha(){
   var L = D.listas, ro = it.fechada ? ' readonly' : '', dis = it.fechada ? ' disabled' : '';
   var chefe = souChefe(it.cx) && !it.fechada && !st.novo;
   var s = st.novo ? null : situacao(it);
-  var h = '<div class="ficha-topo"><h3>' + (st.novo ? 'Nova demanda' : esc(it.cx) + ' · ' + esc(it.num || 'demanda')) + '</h3><button class="fechar" type="button" id="fFechar">' + (innerWidth < 900 ? '← Voltar' : 'Fechar ✕') + '</button></div>';
-  if (s) h += '<div><span class="sit ' + s.c + '">' + s.t + '</span>' + ' ' + tagPerg(it) + '</div>';
+  var h = '<div class="ficha-topo"><h3>' + (st.novo ? 'Nova demanda' : esc(it.cx) + ' · ' + esc(it.num || 'demanda')) + '</h3><button class="fechar" type="button" id="fFechar">' + (innerWidth < 900 ? '← Voltar' : '✕ Fechar') + '</button></div>';
+  if (!st.novo) {
+    h += '<h2 class="fT">' + esc(it.assunto || it.tarefa || 'Demanda sem assunto') + '</h2>' +
+      '<div class="fM">' + (it.link ? numHtml(it) : '') + '<span class="sit ' + s.c + '">' + s.t + '</span>' + tagPerg(it) + (ehSub(it) ? '<span class="tag">🧩 Subtarefa</span>' : '') + '</div>' +
+      '<dl class="fR">' + (it.tarefa ? '<dt>Tarefa</dt><dd>' + esc(it.tarefa) + '</dd>' : '') + '<dt>Responsável</dt><dd>' + esc(it.resp || 'sem responsável') + '</dd>' + (prazoEf(it) ? '<dt>Prazo</dt><dd>' + dm(prazoEf(it)) + (it.prazo ? '' : ' <span style="color:var(--tinta2);font-size:12.5px">(2 dias antes do evento)</span>') + '</dd>' : '') + (it.evento ? '<dt>Evento</dt><dd>' + dm(it.evento) + '</dd>' : '') + (it.prov ? '<dt>Providência</dt><dd>' + esc(it.prov) + '</dd>' : '') + '</dl>';
+  }
   if (!st.novo) { var ka = stt(it), chf = souChefe(it.cx); h += '<div class="grupo" style="border:0;padding-top:0">Status' + (it.fechada ? '' : ' · toque para mudar') + '</div><div class="seg">' + STO.map(function(k){ var trava = it.fechada || (k === 'vl' && !chf); return '<button type="button" class="' + k + (ka === k ? ' on' : '') + '" data-st="' + k + '"' + (trava ? ' disabled' : '') + '>' + (k === 'vl' && !chf ? '🔒 ' : '') + STN[k] + '</button>'; }).join('') + '</div><div id="agBox" hidden style="margin:-4px 0 10px"><label>Aguardando o quê?<input id="agTxt" maxlength="300" placeholder="Ex.: resposta do 3º GBM ao ofício"></label><button class="btn b-ok" type="button" id="agOk" style="margin-top:6px;width:100%">Confirmar AGUARDANDO PROVIDÊNCIA</button></div>' + (ka === 'ag' && motivoAg(it) ? '<div class="trava" style="margin-bottom:10px">⏸ Aguardando: ' + esc(motivoAg(it)) + '</div>' : ''); }
   if (it.origem && !it.fechada) h += '<div class="ordem"><b>📤 Ordem do chefe</b>' + esc(it.tarefa) + '<small>Lance abaixo, em Evidência, o que foi feito. A resposta sobe sozinha para a ' + esc((acha(it.origem) || {}).cx || 'caixa de origem') + '.</small></div>';
-  if (it.link && !st.novo) h += '<div>' + numHtml(it) + ' <span style="font-size:12px;color:var(--tinta2)">(abre no PRODOC)</span></div>';
   h += '<form id="fForm" autocomplete="off">';
+  var evH = '<label>Evidência · o que foi feito<textarea name="evid"' + ro + ' rows="3" placeholder="Ao salvar a evidência, o status vai para FEITO.">' + esc(it.evid) + '</textarea></label>';
+  if (!st.novo) h += evH + (it.fechada ? '' : '<button class="btn salvar" type="submit" id="fSalvar">Salvar</button>') + '<details class="edt" id="fEdit"><summary>✏️ ' + (it.fechada ? 'Ver' : 'Editar') + ' dados da demanda</summary>';
   if (st.novo) h += '<label>Caixa<select name="cx">' + opcoes(D.caixas.map(function(c){ return c.nome; }), it.cx) + '</select></label>';
-  h += '<div class="grupo" style="border:0;padding-top:0">Demanda</div>' +
+  h += (st.novo ? '<div class="grupo" style="border:0;padding-top:0">Demanda</div>' : '') +
     '<div class="dois"><label>Tipo<select name="tipo"' + dis + '>' + opcoes(L.tipo.length ? L.tipo : ['Of.','Proc.','Ordem'], it.tipo) + '</select></label>' +
     '<label>Número<input name="num" value="' + esc(it.num) + '"' + ro + ' placeholder="OFI 0000/2026/OBM"></label></div><div class="dup" id="fDup" hidden></div>' +
     '<label>Link do PRODOC (opcional)<input name="link" type="url" value="' + esc(it.link) + '"' + ro + ' placeholder="cole o link: o número vira link"></label>' +
@@ -506,12 +525,13 @@ function desenhaFicha(){
     '<label>Tarefa<input name="tarefa" list="dlTarefa" value="' + esc(it.tarefa) + '"' + ro + '></label>' +
     '<div class="dois"><label>Responsável' + respSel('resp', it.resp, it.fechada) + '</label>' +
     '<label>Prazo<input name="prazo" type="date" value="' + esc(it.prazo) + '"' + ro + '></label></div>' +
-    '<p class="dica">Prazo vazio = 2 dias antes do evento.</p><label>Evidência (o que foi feito)<textarea name="evid"' + ro + ' rows="3">' + esc(it.evid) + '</textarea></label>';
-  if (!it.fechada) h += '<button class="btn salvar" type="submit" id="fSalvar">' + (st.novo ? 'Criar demanda' : 'Salvar') + '</button>';
+    '<p class="dica">Prazo vazio = 2 dias antes do evento.</p>' + (st.novo ? evH : '');
+  if (st.novo) h += '<button class="btn salvar" type="submit" id="fSalvar">Criar demanda</button>';
+  else h += (it.fechada ? '' : '<button class="btn salvar" type="submit" style="width:100%;padding:11px">Salvar dados</button>') + '</details>';
   h += '</form>' + dl('dlObm', L.obm) + dl('dlProv', L.prov) + dl('dlTarefa', L.tarefa) + dl('dlResp', L.resp);
   if (!st.novo) {
     if ((it.filhos || []).length) h += '<div class="grupo">Subtarefas e despachos</div><div class="filhos">' + it.filhos.map(function(x){ var fx = acha(x.id); return '<div class="filho" style="cursor:pointer" data-abre="' + esc(x.id) + '"><b>' + (x.cx === it.cx ? '🧩 ' + esc(x.resp || 'sem responsável') : '📤 ' + esc(x.cx) + ' · ' + esc(x.resp || 'sem responsável')) + '</b> ' + (fx ? stPill(fx) : '') + '<br>' + esc(x.tarefa || '') + (x.prazo ? ' · prazo ' + dm(x.prazo) : '') + (x.evid ? '<br><span style="color:var(--verde)">Evidência: ' + esc(x.evid) + '</span>' : '') + '</div>'; }).join('') + '</div>';
-    if (!it.fechada && !it.origem && (souChefe(it.cx) || sou(it))) h += '<details class="desp" id="sBox"><summary style="font-weight:700;font-size:14px;cursor:pointer">🧩 Criar subtarefa (outro responsável, prazo e evidência)</summary>' +
+    if (!it.fechada && !it.origem && (souChefe(it.cx) || sou(it))) h += '<details class="desp" id="sBox"><summary>🧩 Criar subtarefa</summary>' +
       '<label>O que é para fazer<textarea id="sTarefa" rows="2" placeholder="Ex.: Levantar a escala de condutores de dezembro."></textarea></label>' +
       '<div class="dois"><label>Responsável' + respSel('sResp', '', false) + '</label><label>Prazo<input id="sPrazo" type="date" value="' + esc(prazoEf(it)) + '"></label></div>' +
       '<button class="btn b-desp" type="button" id="sBt">Criar subtarefa</button></details>';
@@ -522,11 +542,11 @@ function desenhaFicha(){
       h += '<div class="grupo">Chefe</div>' +
         '<label>Observação ao validar ou corrigir<textarea id="fObs" rows="2" placeholder="Opcional no ✅. Obrigatória no ↩️."></textarea></label>' +
         '<div class="bts"><button class="btn b-ok" type="button" data-v="ok">✅ Validar</button><button class="btn b-cor" type="button" data-v="corrigir">↩️ Corrigir</button><button class="btn b-can" type="button" data-v="cancelar">⛔ Cancelar</button></div>' +
-        '<div class="desp"><b style="font-size:14px">📤 Despachar com a tarefa pronta</b>' +
+        '<details class="desp"><summary>📤 Despachar para outra seção, com a tarefa pronta</summary>' +
         '<label>Para<select id="dDest">' + D.caixas.filter(function(c){ return c.nome !== it.cx; }).map(function(c){ return '<option value="' + esc(c.nome) + '" data-resp="' + esc(c.resp) + '">' + esc(c.nome) + '</option>'; }).join('') + '</select></label>' +
         '<label>Ordem do chefe (vira a tarefa)<textarea id="dOrdem" rows="2" placeholder="Ex.: Elaborar a nota de serviço e informar aqui."></textarea></label>' +
         '<div class="dois"><label>Responsável' + respSel('dResp', '', false) + '</label><label>Prazo<input id="dPrazo" type="date" value="' + esc(prazoEf(it)) + '"></label></div>' +
-        '<button class="btn b-desp" type="button" id="dBt">Despachar</button></div>';
+        '<button class="btn b-desp" type="button" id="dBt">Despachar</button></details>';
     } else if (it.fechada && souChefe(it.cx)) {
       h += '<div class="grupo">Chefe</div><div class="trava" style="color:var(--tinta2)">' + (it.noHist ? 'Está no Histórico.' : 'Fechada hoje. Vai para o Histórico às 23h.') + ' Se foi engano, desfaça:</div><button class="btn b-reab" type="button" data-v="reabrir">↩️ Desfazer (reabrir)</button>';
     } else if (!it.fechada) {
@@ -649,6 +669,7 @@ function desenhaChefe(){
 document.addEventListener('click', function(e){
   var pq = e.target.closest('[data-quem]');
   if (pq) { st.quem = pq.getAttribute('data-quem'); st.f = 'pessoa'; st.cx = ''; st.tela = 'lista'; fechaFicha(true); desenhar(); scrollTo(0, 0); return; }
+  if (e.target === document.body && $('fFechar')) { $('fFechar').click(); return; }
   var t = e.target.closest('button, tr[data-id], .item[data-id], [data-abre], a');
   if (!t) return;
   if (t.tagName === 'A' && !t.hasAttribute('data-abre')) return;
@@ -674,7 +695,7 @@ document.addEventListener('click', function(e){
     return;
   }
   if (t.hasAttribute('data-come')) { mudaStatus(t.getAttribute('data-come'), 'fz'); return; }
-  if (t.id === 'btQuadro') { st.quadro = !st.quadro; guardaEstado(); desenhaLista(); return; }
+  if (t.hasAttribute('data-modo')) { st.quadro = t.getAttribute('data-modo') === 'k'; guardaEstado(); desenhaLista(); return; }
   if (t.hasAttribute('data-st')) { var kS = t.getAttribute('data-st'), itS = acha(st.sel); if (!itS || kS === stt(itS)) return;
     if (kS === 'vl') { validar('ok', st.sel, ($('fObs') && $('fObs').value || '').trim()); return; }
     var taS = document.querySelector('#fForm [name=evid]');
