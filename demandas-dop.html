@@ -141,6 +141,7 @@ th.cnum{min-width:150px}
 .msg.sis{background:transparent;border:1px dashed var(--linha);align-self:center;font-size:12.5px;color:var(--tinta2)}
 .enviar{display:flex;gap:6px}.enviar textarea{min-height:42px}
 .filhos{display:flex;flex-direction:column;gap:6px}
+.btn.digit{display:block;text-align:center;text-decoration:none;background:var(--papel);color:var(--marinho);border:1.5px solid var(--marinho);padding:10px;border-radius:10px;font-weight:700}.btn.digit span{display:block;font-weight:400;font-size:12px;color:var(--tinta2)}
 .filho{background:var(--azul-bg);border-radius:8px;padding:7px 10px;font-size:13.5px}
 .desp{background:var(--fundo);border:1px solid var(--linha);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
 .resumo-cx{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
@@ -376,6 +377,7 @@ function salvaVisto(){ try { localStorage.setItem('sd_visto_' + D.eu.email, JSON
 function marcarVisto(id){ VISTO[id] = Date.now(); salvaVisto(); }
 
 /* ---------- filtros ---------- */
+var DIGITADOR = 'https://cbmap-dot.github.io/links/digitador.html';   // endereço futuro do digitador (ainda não está no ar)
 var FILTROS = [['aberto','Em aberto'],['naoabertas','🆕 Não abertas'],['minhas','Minhas tarefas'],['falta','Falta eu fazer'],['novas','💬 Novidades'],['vencidas','Vencidas'],['chefe','❓ Aguarda chefe'],['respondeu','💬 Chefe respondeu'],['fechadas','Fechadas']];
 function itensDaTela(){
   var base = st.f === 'fechadas' ? D.itens.filter(fechadaHoje).concat(D.fechadas) : D.itens.filter(function(it){ return aberto(it) || (st.f === 'aberto' && fechadaHoje(it)); });
@@ -408,7 +410,7 @@ function receber(r){
   // todos começam no Kanban; o painel do chefe fica no botão Chefe
   //  // chefe começa no painel dele; quem preenche começa na lista
   $('eu').hidden = false; $('eu').textContent = D.eu.nome + (D.eu.funcao ? ' · ' + D.eu.funcao : ehChefeAlgum() ? ' · chefe' : '');
-  $('btChefe').hidden = !ehChefeAlgum();
+  $('btChefe').hidden = true; st.tela = 'lista';
   $('rodape').hidden = false; $('hora').textContent = D.lido; $('quemRod').textContent = 'Você entrou como ' + D.eu.nome + '. ';
   desenhar();
 }
@@ -534,6 +536,8 @@ function desenhaFicha(){
   else h += (it.fechada ? '' : '<button class="btn salvar" type="submit" style="width:100%;padding:11px">Salvar dados</button>') + '</details>';
   h += '</form>' + dl('dlObm', L.obm) + dl('dlProv', L.prov) + dl('dlTarefa', L.tarefa) + dl('dlResp', L.resp);
   if (!st.novo) {
+    if (!it.fechada) { var tx = (it.tarefa + ' ' + it.prov).toLowerCase(), tpD = /nota de servi/.test(tx) ? 'NS' : /plano/.test(tx) ? 'PO' : '';
+      h += '<a class="btn digit" target="_blank" rel="noopener" href="' + DIGITADOR + '#demanda=' + encodeURIComponent(it.id) + (tpD ? '&tipo=' + tpD : '') + '&assunto=' + encodeURIComponent(it.assunto || '') + '&origem=' + encodeURIComponent((it.num.indexOf(it.tipo) === 0 ? it.num : it.tipo + ' ' + it.num).trim()) + (it.evento ? '&evento=' + encodeURIComponent(it.evento) : '') + '">📝 Abrir digitador <span>plano, nota de serviço ou escala</span></a>'; }
     if ((it.filhos || []).length) h += '<div class="grupo">Subtarefas e despachos (' + it.filhos.length + ')</div><div class="filhos">' + it.filhos.map(function(x){ var fx = acha(x.id); return '<div class="filho" style="cursor:pointer" data-abre="' + esc(x.id) + '"><b>' + (x.cx === it.cx ? '🧩 ' + esc(x.resp || 'sem responsável') : '📤 ' + esc(x.cx) + ' · ' + esc(x.resp || 'sem responsável')) + '</b> ' + (fx ? stPill(fx) : '') + '<br>' + esc(x.tarefa || '') + (x.prazo ? ' · prazo ' + dm(x.prazo) : '') + (x.evid ? '<br><span style="color:var(--verde)">Evidência: ' + esc(x.evid) + '</span>' : '') + '</div>'; }).join('') + '</div>';
     if (!it.fechada && !it.origem && (souChefe(it.cx) || sou(it))) h += '<details class="desp" id="sBox"' + (st.subMais === it.id ? ' open' : '') + '><summary>' + ((it.filhos || []).some(function(x){ return x.cx === it.cx; }) ? '＋ Criar outra subtarefa' : '🧩 Criar subtarefa') + '</summary>' +
       '<div style="font-size:12.5px;color:var(--tinta2)">Pode criar quantas precisar, uma de cada vez, cada uma com responsável e prazo.</div>' +
