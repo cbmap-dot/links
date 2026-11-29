@@ -159,7 +159,7 @@ function draw(){
  var it=D.links.filter(function(l){return(!serv||l.s.indexOf(serv)>=0)&&(!w||norm(l.t+" "+l.d+" "+l.g+" "+l.s.join(" ")).indexOf(w)>=0)});
  if(!it.length){var e=el("div","empty",D.links.length?"Nada encontrado com esse filtro.":"Nenhum link cadastrado ainda.");
   if(D.links.length){e.appendChild(document.createElement("br"));var b=el("button","","Mostrar todos");b.type="button";b.onclick=function(){serv="";q.value="";draw()};e.appendChild(b)}list.appendChild(e);return}
- if(!w&&!serv&&TOP.length)grupo("Mais usados por você",TOP,"usados");
+ if(!w&&!serv&&TOP.length){var um=window.matchMedia("(max-width:639px)").matches;grupo(um?"Mais usado por você":"Mais usados por você",um?TOP.slice(0,1):TOP,"usados")}
  var gs=[];it.forEach(function(l){var g=gtela(l);if(gs.indexOf(g)<0)gs.push(g)});gs.sort(function(a,b){return ordem(a)-ordem(b)});
  gs.forEach(function(g){var x=it.filter(function(l){return gtela(l)===g});grupo(g,x,g==="Outros"?"outros":"",String(x.length))})}
 function mostrar(dados,aviso){D=dados;
