@@ -139,7 +139,10 @@ var q=document.getElementById("q"),chips=document.getElementById("chips"),list=d
 function conta(s){return D.links.filter(function(l){return !s||l.s.indexOf(s)>=0}).length}
 function chip(n,v){var b=el("button","chip"+(v===serv?" on":""));b.type="button";b.appendChild(document.createTextNode(n));b.appendChild(el("i","",conta(v)));
  b.setAttribute("aria-pressed",v===serv?"true":"false");b.onclick=function(){serv=v;draw()};chips.appendChild(b)}
-function cartao(l){var a=el(l.u?"a":"div","lk"+(l.u?"":" off"));if(l.u){a.href=l.u;a.target="_blank";a.rel="noopener";
+// no aplicativo instalado, página do nosso próprio site abre dentro do app (sem a barra do navegador)
+var APP=window.matchMedia("(display-mode:standalone)").matches||navigator.standalone===true;
+function dentro(u){try{return APP&&new URL(u,location.href).origin===location.origin}catch(e){return false}}
+function cartao(l){var a=el(l.u?"a":"div","lk"+(l.u?"":" off"));if(l.u){a.href=l.u;a.target=dentro(l.u)?"_self":"_blank";a.rel="noopener";
   a.addEventListener("click",function(){USO[l.u]=(USO[l.u]||0)+1;try{localStorage.setItem(CHU,JSON.stringify(USO))}catch(e){}})}
  var t=tipo(l);if(t[1])a.classList.add(t[1]);a.appendChild(svg(IC[t[0]],"ic "+t[1]));
  var tx=el("span","tx");tx.appendChild(el("b","",l.t));var d=(l.d||"").replace(RESTR,"").trim();if(d)tx.appendChild(el("span","",d));a.appendChild(tx);
