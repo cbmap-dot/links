@@ -261,6 +261,8 @@ function guardaEstado(){ try { localStorage.setItem('sd_estado', JSON.stringify(
 
 /* ---------- login ---------- */
 function setTk(t){ TK = t; try { if (t) localStorage.setItem('sd_tk', t); else { localStorage.removeItem('sd_tk'); sessionStorage.removeItem('sd_tk'); } } catch (e) {} }
+function tkEmail(t){ try { return JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).email.toLowerCase(); } catch (e) { return ''; } }
+function cacheKey(){ var m = TK && tkEmail(TK); return m ? 'sd_cache_' + m : ''; }
 function tkValido(t){ try { var q = JSON.parse(atob(t.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))); return q.exp * 1000 > Date.now() + 60000; } catch (e) { return false; } }
 function quandoGIS(cb){ if (window.google && google.accounts && google.accounts.id) { cb(); return; } setTimeout(function(){ quandoGIS(cb); }, 200); }
 function iniciaGIS(){ if (GIS) return; GIS = true;
@@ -291,6 +293,7 @@ function buscar(silencioso){
   }).catch(function(e){
     if (e.message === 'login') return;
     if (!D) { $('carregando').hidden = false; $('carregando').textContent = 'Não foi possível carregar agora. Tente de novo em instantes.'; }
+    else if (D.daCopia) toast('Sem conexão agora. Você está vendo a última cópia guardada.', true);
     else if (!silencioso) toast('Não foi possível atualizar: ' + e.message, true);
   });
 }
@@ -378,7 +381,7 @@ function salvaVisto(){ try { localStorage.setItem('sd_visto_' + D.eu.email, JSON
 function marcarVisto(id){ VISTO[id] = Date.now(); salvaVisto(); }
 
 /* ---------- filtros ---------- */
-var DIGITADOR = 'https://cbmap-dot.github.io/links/digitador.html';   // endereço futuro do digitador (ainda não está no ar)
+var DIGITADOR = 'digitador.html';   // mesmo repositório do site; caminho relativo não depende do nome da conta GitHub
 var FILTROS = [['aberto','Em aberto'],['naoabertas','🆕 Não abertas'],['minhas','Minhas tarefas'],['falta','Falta eu fazer'],['novas','💬 Novidades'],['vencidas','Vencidas'],['chefe','❓ Aguarda chefe'],['respondeu','💬 Chefe respondeu'],['fechadas','Fechadas']];
 function itensDaTela(){
   var base = st.f === 'fechadas' ? D.itens.filter(fechadaHoje).concat(D.fechadas) : D.itens.filter(function(it){ return aberto(it) || (st.f === 'aberto' && fechadaHoje(it)); });
@@ -405,14 +408,15 @@ function itensDaTela(){
 function todasCaixas(){ return st.f === 'pessoa' || st.f === 'minhas' || st.f === 'novas' || st.f === 'falta'; }
 
 /* ---------- desenho ---------- */
-function receber(r){
-  var primeira = !D; D = r;
+function receber(r, daCopia){
+  var primeira = !D; D = r; D.daCopia = !!daCopia;
+  if (!daCopia) { try { var k = cacheKey(); if (k) localStorage.setItem(k, JSON.stringify(r)); } catch (e) {} }
   if (primeira) carregaVisto();
   // todos começam no Kanban; o painel do chefe fica no botão Chefe
   //  // chefe começa no painel dele; quem preenche começa na lista
   $('eu').hidden = false; $('eu').textContent = D.eu.nome + (D.eu.funcao ? ' · ' + D.eu.funcao : ehChefeAlgum() ? ' · chefe' : '');
   $('btChefe').hidden = true; st.tela = 'lista';
-  $('rodape').hidden = false; $('hora').textContent = D.lido; $('quemRod').textContent = 'Você entrou como ' + D.eu.nome + '. ';
+  $('rodape').hidden = false; $('hora').textContent = D.lido + (D.daCopia ? ' (cópia guardada neste aparelho, atualizando…)' : ''); $('quemRod').textContent = 'Você entrou como ' + D.eu.nome + '. ';
   desenhar();
 }
 function desenhar(){
@@ -738,7 +742,7 @@ $('verCh').addEventListener('change', function(){ st.fch = this.value; desenhaCh
 document.addEventListener('submit', function(e){ if (e.target.id === 'fForm') salvarFicha(e); });
 document.addEventListener('input', function(e){ if (e.target.closest('#fForm')) st.sujo = true; if (e.target.name === 'num') confereDup(); });
 document.addEventListener('change', function(e){ if (e.target.hasAttribute('data-resp-sel')) { var n = $(e.target.id + 'Novo'); n.hidden = e.target.value !== '__outro'; if (!n.hidden) n.focus(); } if (e.target.closest('#fForm')) st.sujo = true; });
-$('sair').addEventListener('click', function(e){ e.preventDefault(); setTk(null); try { google.accounts.id.disableAutoSelect(); } catch (x) {} location.reload(); });
+$('sair').addEventListener('click', function(e){ e.preventDefault(); try { var k = cacheKey(); if (k) localStorage.removeItem(k); } catch (x) {} setTk(null); try { google.accounts.id.disableAutoSelect(); } catch (x) {} location.reload(); });
 var tt;
 function toast(m, erro){ var el = $('toast'); el.textContent = m; el.className = 'toast' + (erro ? ' erro' : ''); el.hidden = false; clearTimeout(tt); tt = setTimeout(function(){ el.hidden = true; }, erro ? 6000 : 2800); }
 setInterval(function(){
@@ -746,6 +750,7 @@ setInterval(function(){
   var digitando = st.sujo || ($('fMsg') && $('fMsg').value) || ($('dOrdem') && $('dOrdem').value) || ($('fObs') && $('fObs').value) || Array.prototype.some.call(document.querySelectorAll('.obsCh'), function(x){ return x.value; });
   if (!digitando) buscar(true);
 }, 60000);
-if (TK && tkValido(TK)) buscar(); else { setTk(null); pedeLogin(); }
+(function(){ try { var k = cacheKey(), c = k && localStorage.getItem(k); if (c) { c = JSON.parse(c); if (c && c.eu && c.itens) receber(c, true); } } catch (e) {} })();
+if (TK && tkValido(TK)) buscar(); else { setTk(null); pedeLogin(D ? 'Sua sessão venceu. Entre de novo com o Google para atualizar.' : ''); }
 </script>
 </body></html>
