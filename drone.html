@@ -139,7 +139,8 @@ function escala(){const E=D.escala||[],el=document.getElementById('esc');
  if(!E.length){el.innerHTML='<span class="pill none">Escala ainda não lançada</span>';return;}
  const A=E.find(e=>e.ini<=D.hoje&&D.hoje<=e.fim),tel=t=>t?`<a href="tel:+55${t.replace(/\D/g,'')}">${esc(t)}</a>`:'';
  let h=A?`<div class="esc-hoje"><span class="pill ok">De sobreaviso hoje</span><b>${esc(A.mil)}</b>${tel(A.tel)}<span class="note">até ${dm(A.fim)}</span></div>`:'<div class="esc-hoje"><span class="pill warn">Hoje sem militar na escala</span></div>';
- h+='<div class="scroll"><table><thead><tr><th>Período</th><th>Militar</th><th>Telefone</th></tr></thead><tbody>'+E.map(e=>`<tr class="${e===A?'atual':''}"><td>${e.ini===e.fim?dm(e.ini):dm(e.ini)+' a '+dm(e.fim)}</td><td>${esc(e.mil)}</td><td>${tel(e.tel)}</td></tr>`).join('')+'</tbody></table></div>';
+ const P=E.filter(e=>e!==A);
+ h+=!P.length?'<span class="note">Próxima escala ainda não lançada.</span><br>':'<div class="scroll"><table><thead><tr><th>Próximos</th><th>Militar</th><th>Telefone</th></tr></thead><tbody>'+P.map(e=>`<tr><td>${e.ini===e.fim?dm(e.ini):dm(e.ini)+' a '+dm(e.fim)}</td><td>${esc(e.mil)}</td><td>${tel(e.tel)}</td></tr>`).join('')+'</tbody></table></div>';
  const ref=(A||E[E.length-1]).ref;if(ref)h+=`<span class="note">Escala de sobreaviso de RPAR · nº ${esc(ref)}</span>`;el.innerHTML=h;}
 function render(){agora();escala();meses();kpis();cal();det();tabelas();}
 document.getElementById('meses').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mes=b.dataset.m;sel=mes===D.hoje.slice(0,7)?D.hoje:'';render();});
