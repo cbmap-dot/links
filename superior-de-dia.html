@@ -95,7 +95,7 @@ function meses(){const L=listaMeses();const el=document.getElementById('meses');
 function diasDoMes(){const [a,m]=mes.split('-').map(Number);const n=new Date(a,m,0).getDate();const L=[];for(let d=1;d<=n;d++)L.push(mes+'-'+p2(d));return L;}
 function hoje(){const S=doDia(D.hoje);let h=`<strong>Serviço de hoje · ${D.hoje.slice(8)}/${D.hoje.slice(5,7)}</strong>`;
  if(!S.length)h+='<span class="pill warn">Recebimento ainda não feito</span>';
- S.forEach(s=>{h+=s.rec?`<span class="pill ok">Recebimento feito às ${esc(s.hr.replace(':','h').replace(/^0/,''))}</span>`:'<span class="pill warn">Sem Recebimento</span>';
+ S.forEach(s=>{h+=s.rec?`<span class="pill ${s.tarde?'warn':'ok'}">Recebimento feito ${s.tarde?'depois, em '+esc(s.tarde)+' ':''}às ${esc(s.hr.replace(':','h').replace(/^0/,''))}</span>`:'<span class="pill warn">Sem Recebimento</span>';
   h+=s.rel?(s.alt?'<span class="pill bad">Relatório com alteração</span>':'<span class="pill ok">Relatório sem alteração</span>'):'<span class="pill none">Relatório: até amanhã cedo</span>';
   if(s.f.length)h+=`<span class="pill bad">${s.f.length} item(ns) em Falta ou Avariado</span>`;
   if(s.v==='Falta')h+='<span class="pill warn">Sem viatura</span>';else if(s.v==='Avariado')h+='<span class="pill bad">Viatura avariada</span>';});
@@ -115,7 +115,7 @@ function det(){const el=document.getElementById('det');const s0=st(sel);
  if(sel.slice(0,7)!==mes||s0==='fut'||s0==='antes'){el.hidden=true;return;}el.hidden=false;
  const S=doDia(sel);let h=`<b>Serviço de ${sel.slice(8)}/${sel.slice(5,7)} · ${ROT[s0]}</b>`;
  if(!S.length)h+=`<dl><dt>Recebimento</dt><dd>${sel===D.hoje?'Ainda não foi feito':'Não foi feito'}</dd><dt>Relatório</dt><dd>${sel===D.hoje?'Só ao final do serviço':'Não foi feito'}</dd></dl>`;
- S.forEach(s=>{const L=[['Recebimento',s.rec?'Feito às '+s.hr.replace(':','h').replace(/^0/,''):'Não foi feito'],['Relatório',s.rel?'Feito':s.p?'Pendente':'Até a manhã seguinte']];
+ S.forEach(s=>{const L=[['Recebimento',s.rec?(s.tarde?'Feito depois, em '+s.tarde+' às ':'Feito às ')+s.hr.replace(':','h').replace(/^0/,''):'Não foi feito'],['Relatório',s.rel?'Feito':s.p?'Pendente':'Até a manhã seguinte']];
   if(s.rel)L.push(['Alteração',s.alt?'Sim':'Não']);
   if(s.alt){L.push(['O que aconteceu',s.tp.join('; ')||'Não informado']);L.push(['Comunicado a',s.com.join(', ')||'Não informado']);if(s.rl)L.push(['Relato',s.rl]);if(s.pv)L.push(['Providências',s.pv]);}
   if(s.rec){L.push(['Material',s.f.length?s.f.join('; '):'Tudo OK']);L.push(['Viatura',s.v==='Falta'?'Sem viatura':s.v||'Não informado']);}
